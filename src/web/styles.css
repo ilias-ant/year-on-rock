@@ -418,7 +418,8 @@ code {
 	display: grid;
 	grid-template-columns: 1fr minmax(16rem, 22rem);
 	gap: clamp(1.5rem, 4vw, 4rem);
-	align-items: center;
+	/* Top-anchored, so the year never moves when another year's copy is a line longer. */
+	align-items: start;
 	padding: clamp(1.5rem, 5vw, 4rem) 0;
 }
 .hero__hand {
@@ -459,10 +460,21 @@ code {
 	padding: 0;
 	margin: 0;
 	display: grid;
+	align-content: start;
 	gap: 0.2rem;
 	font-family: var(--hand);
 	font-size: 1.55rem;
+	line-height: 1.35;
 	color: var(--chalk);
+	/* Room for all six facts even when a small logbook yields fewer. */
+	min-height: calc(6 * 1.35em + 5 * 0.2rem);
+}
+/* Phones wrap facts onto a second line; reserve two lines each so every year lays out alike. */
+@media (max-width: 760px) {
+	.facts {
+		font-size: 1.35rem;
+		min-height: calc(12 * 1.35em + 5 * 0.2rem);
+	}
 }
 .facts li::before {
 	content: '— ';

@@ -227,3 +227,15 @@ describe('CSV import', () => {
 		expect(() => parseCsvLogbook('foo,bar\n1,2\n')).toThrow(/No ascents/);
 	});
 });
+
+describe('hero facts', () => {
+	it('always gives the same number of facts, so switching years never reflows the hero', async () => {
+		const { computeYearReview, availableYears, FACT_COUNT } = await import('./yearReview.ts');
+		const book = demoLogbook(2026);
+		for (const year of availableYears(book.ascents)) {
+			const facts = computeYearReview(book.ascents, book.profile, year).facts;
+			expect(facts).toHaveLength(FACT_COUNT);
+			expect(new Set(facts).size).toBe(FACT_COUNT);
+		}
+	});
+});

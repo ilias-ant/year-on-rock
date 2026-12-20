@@ -295,34 +295,60 @@ function choosePersonality(w: Omit<YearReview, 'personality' | 'facts'>): Person
 	};
 }
 
+/** The hero always shows exactly this many facts, so switching years never reflows the page. */
+export const FACT_COUNT = 6;
+
+const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const shortDay = (iso: string) => `${Number(iso.slice(8, 10))} ${SHORT_MONTHS[Number(iso.slice(5, 7)) - 1]}`;
+/** Bilingual theCrag names (`Kiklopes/Κύκλωπες`) read better as their first half in a sentence. */
+const routeName = (name: string) => name.split('/')[0].trim() || name;
+
+/**
+ * Up to FACT_COUNT one-liners for the hero. Year-specific highlights come first, in priority
+ * order; steady facts that any year with a climb can produce fill the rest, so the count only
+ * drops for the tiniest logbooks.
+ */
 function buildFacts(w: Omit<YearReview, 'facts'>): string[] {
-	const facts: string[] = [];
 	const t = w.totals;
+	const highlights: (string | false | null | undefined)[] = [];
+	const steady: (string | false | null | undefined)[] = [];
+
 	if (t.metres >= 100) {
 		const caps = t.metres / EL_CAP_M;
-		facts.push(
+		highlights.push(
 			caps >= 1
 				? `You climbed ${Math.round(t.metres).toLocaleString('en')} metres, El Capitan ${caps.toFixed(1)} times over.`
 				: `You climbed ${Math.round(t.metres).toLocaleString('en')} metres, ${Math.round(caps * 100)}% of the way up El Capitan.`
 		);
 	}
-	if (w.previous && w.previous.days > 0) {
-		const delta = t.days - w.previous.days;
-		if (delta !== 0)
-			facts.push(
-				`${count(Math.abs(delta), `${delta > 0 ? 'more' : 'fewer'} climbing day`)} than ${w.previous.year}.`
-			);
-	}
 	if (w.hardest && w.previous?.hardest && (w.hardest.score ?? 0) > (w.previous.hardest.score ?? 0))
-		facts.push(`New high point: ${w.hardest.grade}, up from ${w.previous.hardest.grade} in ${w.previous.year}.`);
-	if (w.peakMonth != null)
-		facts.push(`${MONTHS[w.peakMonth]} was your biggest month.`);
+		highlights.push(`New high point: ${w.hardest.grade}, up from ${w.previous.hardest.grade} in ${w.previous.year}.`);
+	if (w.previous && w.previous.days > 0 && t.days !== w.previous.days) {
+		const delta = t.days - w.previous.days;
+		highlights.push(`${count(Math.abs(delta), `${delta > 0 ? 'more' : 'fewer'} climbing day`)} than ${w.previous.year}.`);
+	}
 	if (w.longestWeekStreak && w.longestWeekStreak.weeks >= 3)
-		facts.push(`${w.longestWeekStreak.weeks} weeks in a row with rock under your fingers.`);
-	if (w.newCrags > 0) facts.push(`${w.newCrags} crag${w.newCrags === 1 ? '' : 's'} you'd never climbed at before.`);
+		highlights.push(`${w.longestWeekStreak.weeks} weeks in a row with rock under your fingers.`);
 	if (w.bestDay && w.bestDay.ascents >= 5)
-		facts.push(`Your biggest day: ${w.bestDay.ascents} routes at ${w.bestDay.crag ?? 'the crag'}.`);
-	return facts;
+		highlights.push(`Your biggest day: ${w.bestDay.ascents} routes at ${w.bestDay.crag ?? 'the crag'}.`);
+	if (w.newCrags > 0) highlights.push(`${count(w.newCrags, 'crag')} you'd never climbed at before.`);
+	if (w.classics.count > 0) highlights.push(`${count(w.classics.count, 'classic')} ticked.`);
+	if (w.farthest && w.farthest.km >= 150)
+		highlights.push(`Farthest from home: ${w.farthest.name}, ${Math.round(w.farthest.km).toLocaleString('en')} km away.`);
+
+	if (w.peakMonth != null) steady.push(`${MONTHS[w.peakMonth]} was your biggest month.`);
+	if (w.hardest) steady.push(`Hardest send: ${routeName(w.hardest.route)}, ${w.hardest.grade}.`);
+	if (t.sends > 0) steady.push(`${count(t.sends, 'send')} from ${count(t.ascents, 'log')}.`);
+	if (w.partners[0]) steady.push(`${w.partners[0].name} shared the rope on ${count(w.partners[0].days, 'day')}.`);
+	const busiest = w.weekdays.indexOf(Math.max(...w.weekdays));
+	if (t.days > 1 && w.weekdays[busiest] > 0) steady.push(`${WEEKDAYS[busiest]} was your favourite day to climb.`);
+	if (w.firstClimb) steady.push(`First climb of the year: ${routeName(w.firstClimb.route)}, ${shortDay(w.firstClimb.date)}.`);
+	if (w.lastClimb && w.lastClimb.ascentId !== w.firstClimb?.ascentId)
+		steady.push(`Last climb of the year: ${routeName(w.lastClimb.route)}, ${shortDay(w.lastClimb.date)}.`);
+	if (t.routes > 0) steady.push(`${count(t.routes, 'different route')} across ${count(t.crags, 'crag')}.`);
+
+	return [...highlights, ...steady].filter((f): f is string => typeof f === 'string').slice(0, FACT_COUNT);
 }
 
 export const MONTHS = [
