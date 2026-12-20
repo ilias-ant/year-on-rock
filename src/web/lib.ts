@@ -40,7 +40,9 @@ export function splitName(name: string): [string, string | null] {
 	return parts.length === 2 ? [parts[0], parts[1]] : [name, null];
 }
 
-export const plural = (n: number, one: string, many = `${one}s`) => `${fmt(n)} ${n === 1 ? one : many}`;
+/** The noun alone, singular or plural, for when the number is styled separately. */
+export const noun = (n: number, one: string, many = `${one}s`) => (n === 1 ? one : many);
+export const plural = (n: number, one: string, many = `${one}s`) => `${fmt(n)} ${noun(n, one, many)}`;
 
 const reducedMotion = () =>
 	typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;

@@ -350,6 +350,7 @@ code {
 	border: 2px solid var(--stone-3);
 	border-radius: 6px;
 	box-shadow: 0 1rem 3rem rgb(0 0 0 / 0.5);
+	z-index: 20;
 }
 .data-menu__panel .btn {
 	justify-content: center;
@@ -460,6 +461,7 @@ code {
 		grid-template-columns: 1fr;
 	}
 	.hero__card {
+		width: 100%;
 		max-width: 20rem;
 		margin: 0 auto;
 	}
@@ -470,6 +472,11 @@ code {
 		order: 3;
 		width: 100%;
 		margin: 0;
+		flex-wrap: wrap;
+		overflow: visible;
+	}
+	.years button {
+		padding: 0.35rem 0.45rem;
 	}
 	.data-menu {
 		margin-left: auto;
@@ -534,6 +541,10 @@ code {
 }
 .story__label {
 	margin-right: auto;
+	min-width: 0;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
 	font-size: 0.95rem;
 	font-weight: 700;
 	letter-spacing: 0.08em;
@@ -541,16 +552,8 @@ code {
 	color: var(--chalk);
 	text-shadow: 0 1px 3px rgb(0 0 0 / 0.6);
 }
-.story__actions {
-	position: absolute;
-	z-index: 3;
-	bottom: 12%;
-	left: 0;
-	right: 0;
-	display: flex;
-	justify-content: center;
-	align-items: center;
-	gap: 0.75rem;
+.story__top .btn--sm {
+	padding: 0.35rem 0.8rem;
 }
 @media (max-width: 600px) {
 	.story__stage {
@@ -719,9 +722,13 @@ code {
 	white-space: normal;
 }
 /* Grades keep their case on tape (French 7a is not Font 7A), so they're printed, not markered. */
-.tape--grade {
-	font-family: var(--display);
-	letter-spacing: 0.02em;
+/* Anton's lowercase is nearly cap height (6c+ reads as Font 6C+), so grades use Barlow. */
+.grade,
+.tape--grade,
+.pyramid__grade {
+	font-family: var(--body);
+	font-weight: 700;
+	letter-spacing: 0;
 }
 .slide .tape--lg {
 	font-size: 9cqw;
@@ -930,14 +937,14 @@ code {
 /* Calendar: a chalk dab per day out */
 .year-cal {
 	display: grid;
-	grid-template-columns: repeat(3, 1fr);
-	gap: 3cqw 5cqw;
-	margin: 4cqw 0 2cqw;
+	grid-template-columns: repeat(4, 1fr);
+	gap: 3cqw 3.5cqw;
+	margin: 4cqw 0 3cqw;
 }
 .year-cal__name {
 	display: block;
 	font-family: var(--hand);
-	font-size: 5cqw;
+	font-size: 4.6cqw;
 	line-height: 1;
 	margin-bottom: 1cqw;
 	color: var(--chalk-dim);
@@ -945,7 +952,7 @@ code {
 .year-cal__grid {
 	display: grid;
 	grid-template-columns: repeat(7, 1fr);
-	gap: 0.7cqw;
+	gap: 0.5cqw;
 }
 .year-cal__grid span {
 	aspect-ratio: 1;
@@ -1042,7 +1049,6 @@ code {
 	gap: 2.5cqw;
 }
 .pyramid__grade {
-	font-family: var(--display);
 	font-size: 5.4cqw;
 	text-align: right;
 }
@@ -1341,6 +1347,9 @@ code {
 	stroke-dasharray: var(--len) var(--gap);
 }
 @media (prefers-reduced-motion: reduce) {
+	.story {
+		animation: none;
+	}
 	.slide *,
 	.slide *::before {
 		animation: none !important;

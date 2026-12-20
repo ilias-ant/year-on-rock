@@ -4,7 +4,7 @@ import type { ClimbRef, YearReview } from '../shared/yearReview.ts';
 import { MONTHS } from '../shared/yearReview.ts';
 import { BAND_COLORS, Donut, MonthBars, PlaceMap, Pyramid, YearCalendar } from './components/charts.tsx';
 import { Circled, Handprint, Holds, Tally, Tape, Underline, type Rock } from './components/chalk.tsx';
-import { day, fmt, monthShort, plural, splitName, useCountUp } from './lib.ts';
+import { day, fmt, monthShort, noun, plural, splitName, useCountUp } from './lib.ts';
 
 /** Coloured chalk for the one highlight on each slide; everything else is white chalk. */
 export const CHALK = {
@@ -139,9 +139,9 @@ export function buildSlides(w: YearReview): SlideDef[] {
 				</div>
 				{t.days > 90 && <p className="hand rise" style={d(0.4)}>…and the wall ran out of space</p>}
 				<div className="stat-row rise" style={d(0.6)}>
-					<span><b>{fmt(t.ascents)}</b> logs</span>
-					<span><b>{fmt(t.routes)}</b> routes</span>
-					<span><b>{fmt(t.crags)}</b> crags</span>
+					<span><b>{fmt(t.ascents)}</b> {noun(t.ascents, 'log')}</span>
+					<span><b>{fmt(t.routes)}</b> {noun(t.routes, 'route')}</span>
+					<span><b>{fmt(t.crags)}</b> {noun(t.crags, 'crag')}</span>
 				</div>
 				{prev && prev.days > 0 && t.days !== prev.days && (
 					<p className="hand hand--accent rise" style={d(0.85)}>
@@ -282,9 +282,9 @@ export function buildSlides(w: YearReview): SlideDef[] {
 							</h2>
 						)}
 						<div className="stat-row rise" style={d(0.65)}>
-							{trip && <span><b>{trip.days}</b> days away</span>}
+							{trip && <span><b>{trip.days}</b> {noun(trip.days, 'day')} away</span>}
 							{w.farthest && <span><b>{fmt(w.farthest.km)} km</b> from home rock</span>}
-							<span><b>{w.countries.length}</b> {w.countries.length === 1 ? 'country' : 'countries'}</span>
+							<span><b>{w.countries.length}</b> {noun(w.countries.length, 'country', 'countries')}</span>
 						</div>
 					</>
 				);
@@ -349,7 +349,7 @@ export function buildSlides(w: YearReview): SlideDef[] {
 								<b className="accent">
 									<Count value={p.sessions} active={active} />
 								</b>{' '}
-								sessions, <b className="accent">{p.tries}</b> tries
+								{noun(p.sessions, 'session')}, <b className="accent">{p.tries}</b> {noun(p.tries, 'try', 'tries')}
 							</p>
 						</div>
 						<p className="lede rise" style={d(0.6)}>
@@ -380,7 +380,7 @@ export function buildSlides(w: YearReview): SlideDef[] {
 						<p className="label rise" style={d(0.1)}>Hardest send</p>
 						<p className="rise grade-hero" style={d(0.2)}>
 							<Circled seed={3}>
-								<span className="chalk-text giant accent" style={fit(h.grade ?? '', 42, 62, 0.55)}>
+								<span className="chalk-text giant grade accent" style={fit(h.grade ?? '', 42, 62, 0.5)}>
 									{h.grade}
 								</span>
 							</Circled>
@@ -458,7 +458,7 @@ export function buildSlides(w: YearReview): SlideDef[] {
 				</div>
 				<div className="stat-row rise" style={d(0.8)}>
 					<span><b>{Math.round(w.weekendShare * 100)}%</b> weekends</span>
-					{w.bestDay && <span><b>{w.bestDay.ascents}</b> routes on your biggest day ({day(w.bestDay.date)})</span>}
+					{w.bestDay && <span><b>{w.bestDay.ascents}</b> {noun(w.bestDay.ascents, 'route')} on your biggest day ({day(w.bestDay.date)})</span>}
 				</div>
 			</>
 		)
@@ -603,7 +603,7 @@ export function Summary({ w }: { w: YearReview }) {
 					['Countries', fmt(t.countries)]
 				].map(([k, v], i) => (
 					<div key={k} className="summary__stat rise" style={d(0.3 + i * 0.07)}>
-						<b className="chalk-text">{v}</b>
+						<b className={`chalk-text${k === 'Hardest' ? ' grade' : ''}`}>{v}</b>
 						<small>{k}</small>
 					</div>
 				))}

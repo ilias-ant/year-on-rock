@@ -129,6 +129,7 @@ const EL_CAP_M = 900;
 
 const dayIndex = (d: string) => Date.parse(`${d}T00:00:00Z`) / DAY;
 const weekday = (d: string) => (new Date(`${d}T00:00:00Z`).getUTCDay() + 6) % 7; // Mon=0
+const count = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
 const byCount = <T>(m: Map<T, number>) => [...m.entries()].sort((a, b) => b[1] - a[1]);
 const inc = <K>(m: Map<K, number>, k: K, by = 1) => m.set(k, (m.get(k) ?? 0) + by);
 const tries = (a: Ascent) => a.tries ?? 1;
@@ -290,7 +291,7 @@ function choosePersonality(w: Omit<YearReview, 'personality' | 'facts'>): Person
 		id: 'allrounder',
 		title: 'The All-Rounder',
 		tagline: 'A bit of everything, a lot of fun.',
-		evidence: `${t.days} days, ${t.crags} crags and ${t.sends} sends, no single habit dominates.`
+		evidence: `${count(t.days, 'day')}, ${count(t.crags, 'crag')} and ${count(t.sends, 'send')}, no single habit dominates.`
 	};
 }
 

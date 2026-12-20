@@ -93,9 +93,20 @@ export function Story({ slides, start, onClose, fileName }: { slides: SlideDef[]
 				</div>
 				<div className="story__top">
 					<span className="story__label">{slide.label}</span>
-					<button className="icon-btn" onClick={() => setPaused((p) => !p)} aria-label={paused ? 'Play' : 'Pause'}>
-						{paused ? '▶' : '❚❚'}
-					</button>
+					{last ? (
+						<>
+							<button className="btn btn--light btn--sm" onClick={() => saveSlideImage(frameRef.current, fileName)}>
+								Save image
+							</button>
+							<button className="icon-btn" onClick={() => go(-(slides.length - 1))} aria-label="Replay from the start">
+								↺
+							</button>
+						</>
+					) : (
+						<button className="icon-btn" onClick={() => setPaused((p) => !p)} aria-label={paused ? 'Play' : 'Pause'}>
+							{paused ? '▶' : '❚❚'}
+						</button>
+					)}
 					<button className="icon-btn" onClick={onClose} aria-label="Close story">
 						✕
 					</button>
@@ -103,16 +114,6 @@ export function Story({ slides, start, onClose, fileName }: { slides: SlideDef[]
 				<div className="story__frame" ref={frameRef} onPointerDown={onPointerDown} onPointerUp={onPointerUp}>
 					<SlideFrame key={slide.id} slide={slide} active />
 				</div>
-				{last && (
-					<div className="story__actions">
-						<button className="btn btn--light" onClick={() => saveSlideImage(frameRef.current, fileName)}>
-							Save image
-						</button>
-						<button className="btn btn--ghost" onClick={() => go(-(slides.length - 1))}>
-							Replay
-						</button>
-					</div>
-				)}
 				<p className="sr-only" aria-live="polite">
 					Slide {index + 1} of {slides.length}: {slide.label}
 				</p>
