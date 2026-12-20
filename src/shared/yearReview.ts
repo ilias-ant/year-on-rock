@@ -302,15 +302,15 @@ function buildFacts(w: Omit<YearReview, 'facts'>): string[] {
 		const caps = t.metres / EL_CAP_M;
 		facts.push(
 			caps >= 1
-				? `You climbed ${Math.round(t.metres).toLocaleString('en')} m: El Capitan ${caps.toFixed(1)} times over.`
-				: `You climbed ${Math.round(t.metres).toLocaleString('en')} m, ${Math.round(caps * 100)}% of the way up El Capitan.`
+				? `You climbed ${Math.round(t.metres).toLocaleString('en')} metres, El Capitan ${caps.toFixed(1)} times over.`
+				: `You climbed ${Math.round(t.metres).toLocaleString('en')} metres, ${Math.round(caps * 100)}% of the way up El Capitan.`
 		);
 	}
 	if (w.previous && w.previous.days > 0) {
 		const delta = t.days - w.previous.days;
 		if (delta !== 0)
 			facts.push(
-				`${Math.abs(delta)} ${delta > 0 ? 'more' : 'fewer'} climbing days than ${w.previous.year}.`
+				`${count(Math.abs(delta), `${delta > 0 ? 'more' : 'fewer'} climbing day`)} than ${w.previous.year}.`
 			);
 	}
 	if (w.hardest && w.previous?.hardest && (w.hardest.score ?? 0) > (w.previous.hardest.score ?? 0))
