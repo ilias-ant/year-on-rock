@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { app } from './app.ts';
-import { fetchLogbookPage, THECRAG_LOGBOOK } from './thecrag.ts';
+import { fetchLogbookPage, parsePage, THECRAG_LOGBOOK } from './thecrag.ts';
 
 const KEY = 'abcDEF123456key';
 const ok = (body: unknown) => new Response(JSON.stringify(body), { status: 200 });
@@ -48,5 +48,40 @@ describe('theCrag pass-through', () => {
 		expect((await app.request('/api/thecrag/ascents?page=1', { headers: { 'x-thecrag-key': KEY } })).status).toBe(403);
 		expect((await app.request('/api/thecrag/ascents?page=1', { headers: { 'x-requested-with': 'year-on-rock' } })).status).toBe(400);
 		expect((await app.request('/api/anything-else', { headers: { 'x-requested-with': 'year-on-rock' } })).status).toBe(404);
+	});
+
+	it('accepts only plain decimal page numbers', () => {
+		expect([parsePage('1'), parsePage('42'), parsePage('200')]).toEqual([1, 42, 200]);
+		for (const bad of ['0', '01', '1e2', '0x10', ' 1', '1.0', '-1', '1000', '', undefined]) expect(parsePage(bad)).toBeNaN();
+	});
+
+	it('refuses cross-origin requests even with the header', async () => {
+		const res = await app.request('http://app.test/api/thecrag/ascents?page=1', {
+			headers: { 'x-requested-with': 'year-on-rock', 'x-thecrag-key': KEY, origin: 'https://evil.example' }
+		});
+		expect(res.status).toBe(403);
+	});
+
+	it('rate-limits per IP and per hashed key before contacting theCrag', async () => {
+		const seen: string[] = [];
+		const limiter = (allow: boolean) => ({ limit: async ({ key }: { key: string }) => (seen.push(key), { success: allow }) });
+		const headers = { 'x-requested-with': 'year-on-rock', 'x-thecrag-key': KEY, 'cf-connecting-ip': '203.0.113.7' };
+		const blockedIp = await app.request('/api/thecrag/ascents?page=1', { headers }, { IP_LIMITER: limiter(false), KEY_LIMITER: limiter(true) });
+		expect(blockedIp.status).toBe(429);
+		expect(blockedIp.headers.get('retry-after')).toBe('60');
+		const blockedKey = await app.request('/api/thecrag/ascents?page=1', { headers }, { IP_LIMITER: limiter(true), KEY_LIMITER: limiter(false) });
+		expect(blockedKey.status).toBe(429);
+		expect(seen).toContain('203.0.113.7');
+		expect(seen.some((k) => /^[0-9a-f]{64}$/.test(k))).toBe(true);
+		expect(seen.join()).not.toContain(KEY);
+	});
+
+	it('sends hardening headers and never passes upstream headers through', async () => {
+		const upstream = new Response('{"data":{}}', { status: 200, headers: { 'set-cookie': 'session=1', 'x-upstream': 'y' } });
+		const res = await fetchLogbookPage(KEY, 1, (async () => upstream) as unknown as typeof fetch);
+		expect(res.headers.get('x-content-type-options')).toBe('nosniff');
+		expect(res.headers.get('content-security-policy')).toContain("default-src 'none'");
+		expect(res.headers.get('set-cookie')).toBeNull();
+		expect(res.headers.get('x-upstream')).toBeNull();
 	});
 });

@@ -10,6 +10,12 @@
 		"not_found_handling": "single-page-application",
 		"run_worker_first": ["/api/*"]
 	},
+	// Per-IP and per-key throttles for the theCrag pass-through. A sync needs one request a second,
+	// so 30 a minute leaves room for big logbooks while stopping bulk use.
+	"ratelimits": [
+		{ "name": "IP_LIMITER", "namespace_id": "1001", "simple": { "limit": 30, "period": 60 } },
+		{ "name": "KEY_LIMITER", "namespace_id": "1002", "simple": { "limit": 30, "period": 60 } }
+	],
 	// Keep request logs off: the API key travels in a header on every sync request.
 	"observability": { "enabled": false }
 }

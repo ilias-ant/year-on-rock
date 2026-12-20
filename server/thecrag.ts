@@ -31,16 +31,38 @@ export function safeLabel(body: unknown, key: string): string | null {
 /** Keys are opaque tokens; refuse anything that could smuggle extra header content. */
 export const validKey = (key: string) => /^[\x21-\x7e]{8,200}$/.test(key);
 
+/** Every API response: JSON that is never cached, sniffed, framed, or able to load anything. */
+export const API_HEADERS = {
+	'content-type': 'application/json',
+	'cache-control': 'no-store',
+	'x-content-type-options': 'nosniff',
+	'content-security-policy': "default-src 'none'; frame-ancestors 'none'",
+	'referrer-policy': 'no-referrer',
+	'cross-origin-resource-policy': 'same-origin'
+};
+
+export const jsonError = (status: number, error: string, extra: Record<string, string> = {}) =>
+	new Response(JSON.stringify({ error }), { status, headers: { ...API_HEADERS, ...extra } });
+
+/** Plain decimal page numbers only (no `1e2`, `0x10`, or padding tricks). */
+export const parsePage = (raw: string | undefined) => (raw && /^[1-9]\d{0,2}$/.test(raw) ? Number(raw) : NaN);
+
+const UPSTREAM_TIMEOUT_MS = 20_000;
+
 export async function fetchLogbookPage(key: string, page: number, fetcher: typeof fetch = fetch): Promise<Response> {
-	const json = (status: number, error: string) =>
-		new Response(JSON.stringify({ error }), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
+	const json = jsonError;
 	if (!validKey(key)) return json(400, 'Paste your theCrag Logbook Read API key.');
 	if (!Number.isInteger(page) || page < 1 || page > MAX_PAGES) return json(400, 'Bad page number.');
 	const url = new URL(THECRAG_LOGBOOK);
 	url.searchParams.set('page', String(page));
 	let res: Response;
 	try {
-		res = await fetcher(url, { headers: { Accept: 'application/json', 'X-CData-Key': `key=${key}` } });
+		res = await fetcher(url, {
+			headers: { Accept: 'application/json', 'X-CData-Key': `key=${key}` },
+			// Workers only support follow|manual; a 3xx then fails the res.ok check below.
+			redirect: 'manual',
+			signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS)
+		});
 	} catch {
 		return json(502, 'Could not reach theCrag. Check your connection and try again.');
 	}
@@ -50,8 +72,6 @@ export async function fetchLogbookPage(key: string, page: number, fetcher: typeo
 		const status = res.status >= 400 && res.status < 500 ? res.status : 502;
 		return json(status, advice(res.status, safeLabel(body, key)));
 	}
-	return new Response(res.body, {
-		status: 200,
-		headers: { 'content-type': 'application/json', 'cache-control': 'no-store' }
-	});
+	// Only the body crosses over: theCrag's headers (cookies included) never reach the browser.
+	return new Response(res.body, { status: 200, headers: API_HEADERS });
 }
