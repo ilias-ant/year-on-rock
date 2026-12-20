@@ -260,8 +260,33 @@ button {
 .setup__title {
 	font-size: clamp(3rem, 11vw, 8.5rem);
 	line-height: 0.92;
-	margin: 0.5rem 0 1.5rem;
+	margin: 0.5rem 0 0.6rem;
 	text-transform: uppercase;
+}
+.setup__slogan {
+	margin: 0 0 1rem;
+	font-size: clamp(1.7rem, 3.4vw, 2.6rem);
+	line-height: 1.1;
+	transform: rotate(-1.5deg);
+	transform-origin: left center;
+}
+.setup__facts {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.35rem 1.1rem;
+	margin: 1rem 0 0;
+	padding: 0;
+	list-style: none;
+	font-size: 0.95rem;
+	font-weight: 700;
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+	color: var(--chalk-dim);
+}
+.setup__facts li::before {
+	content: '✓';
+	margin-right: 0.45em;
+	color: var(--accent);
 }
 .setup__lede {
 	max-width: 36rem;

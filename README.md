@@ -1,6 +1,6 @@
 # Year on Rock
 
-Your year on rock, chalked onto stone, from your [theCrag](https://www.thecrag.com) logbook.
+Like Spotify Wrapped, but for your climbing year: your year on rock, chalked onto stone, from your [theCrag](https://www.thecrag.com) logbook.
 
 It reads your logbook through theCrag's supporter API, or from a CSV export you upload. It then builds a story of your year: days out, vertical metres, top crags, trips, how you ticked, your project of the year, hardest send, grade pyramid, unfinished business, rock DNA, rope crew, and a climbing personality. Every slide sits on its own rock (limestone, tufa, sandstone, granite, basalt, gritstone) with hand-chalked marks: tally counts, circled grades, chalky handprints, and climbing-tape labels. Play it full-screen as a story, browse it as a dashboard, or save the summary as a 1080×1920 image.
 

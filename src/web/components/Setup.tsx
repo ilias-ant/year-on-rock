@@ -17,9 +17,16 @@ export function Setup({ onChanged }: { onChanged: () => void }) {
 				<br />
 				<span className="accent">on rock.</span>
 			</h1>
+			<p className="hand setup__slogan">Like Spotify Wrapped, but for your climbing year.</p>
 			<p className="setup__lede">
-				Bring your theCrag logbook. We'll chalk up your days out, hardest sends, project of the year and climbing personality.
+				Turn your theCrag logbook into a story you can share: days on rock, hardest sends, project of the year, and your climbing
+				personality.
 			</p>
+			<ul className="setup__facts">
+				<li>Free</li>
+				<li>No sign-up</li>
+				<li>Your logbook stays in your browser</li>
+			</ul>
 			<div className="setup__options">
 				<div className="option">
 					<h2>Sync with theCrag</h2>
