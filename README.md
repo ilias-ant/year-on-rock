@@ -72,7 +72,7 @@ The slides are sized in container query units, so the same component renders as 
 - **Unfinished business**: the route you worked most this year without ever sending it.
 - **Hardest send**: the hardest clean ascent in the discipline you logged most, so a boulder grade is never compared with a sport grade.
 - **Trips**: runs of climbing days at least 150 km from your most-visited crag.
-- **Personality**: the strongest of a handful of archetypes (The Projector, The Onsight Hunter, The Globetrotter, The Mileage Machine, The Local Legend, The Boulder Gremlin, The Gear Wizard, The Weekend Warrior), with the evidence shown on the slide.
+- **Personality**: the strongest of a handful of archetypes (The Projector, The Onsight Hunter, The Globetrotter, The Metre Machine, The Local Legend, The Boulder Gremlin, The Gear Wizard, The Weekend Warrior), with the evidence shown on the slide.
 
 ## Develop
 

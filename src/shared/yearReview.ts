@@ -247,9 +247,9 @@ function choosePersonality(w: Omit<YearReview, 'personality' | 'facts'>): Person
 			strength: t.countries >= 3 || w.trips.length >= 3 ? 0.5 + 0.1 * Math.max(t.countries, w.trips.length) : 0
 		},
 		{
-			id: 'mileage',
-			title: 'The Mileage Machine',
-			tagline: 'More pitches, more problems solved.',
+			id: 'metres',
+			title: 'The Metre Machine',
+			tagline: 'Metres in the bank, pitch after pitch.',
 			evidence: `${perDay.toFixed(1)} routes per climbing day, ${t.ascents} logs in total.`,
 			strength: perDay >= 4 || t.ascents >= 250 ? 0.5 + perDay / 20 : 0
 		},

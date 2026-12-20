@@ -142,7 +142,7 @@ export function demoLogbook(year = new Date().getUTCFullYear()): Logbook {
 	return {
 		source: 'demo',
 		syncedAt: new Date().toISOString(),
-		profile: { name: 'Demo Climber', login: 'demo', avatar: null, country: 'Atlantis' },
+		profile: { name: 'Jane Doe', login: 'janedoe', avatar: null, country: 'Atlantis' },
 		ascents
 	};
 }
