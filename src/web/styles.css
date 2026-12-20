@@ -222,14 +222,16 @@ button {
 .setup {
 	position: relative;
 	min-height: 100dvh;
-	padding: clamp(1.5rem, 6vw, 5rem) clamp(1rem, 6vw, 5rem);
+	box-sizing: border-box;
+	/* Sized by height as well as width, so the whole page fits the first screen on a laptop. */
+	padding: clamp(1rem, 5vh, 3.5rem) clamp(1rem, 5vw, 4.5rem) clamp(0.75rem, 2vh, 2.5rem);
 	overflow: hidden;
 }
 .setup__kit {
 	position: absolute;
-	width: min(40vw, 34rem);
+	width: min(40vw, 34rem, 62vh);
 	right: 3vw;
-	top: 9vh;
+	top: 7vh;
 	pointer-events: none;
 	filter: drop-shadow(4px 8px 10px rgb(0 0 0 / 0.55));
 }
@@ -258,14 +260,14 @@ button {
 	}
 }
 .setup__title {
-	font-size: clamp(3rem, 11vw, 8.5rem);
+	font-size: clamp(2.6rem, min(11vw, 34vh - 8.6rem), 8.5rem);
 	line-height: 0.92;
-	margin: 0.5rem 0 0.6rem;
+	margin: 0.4rem 0 0.5rem;
 	text-transform: uppercase;
 }
 .setup__slogan {
-	margin: 0 0 1rem;
-	font-size: clamp(1.7rem, 3.4vw, 2.6rem);
+	margin: 0 0 clamp(0.5rem, 1.6vh, 1rem);
+	font-size: clamp(1.4rem, min(3.4vw, 4.4vh), 2.6rem);
 	line-height: 1.1;
 	transform: rotate(-1.5deg);
 	transform-origin: left center;
@@ -274,10 +276,10 @@ button {
 	display: flex;
 	flex-wrap: wrap;
 	gap: 0.35rem 1.1rem;
-	margin: 1rem 0 0;
+	margin: clamp(0.5rem, 1.6vh, 1rem) 0 0;
 	padding: 0;
 	list-style: none;
-	font-size: 0.95rem;
+	font-size: 0.9rem;
 	font-weight: 700;
 	letter-spacing: 0.12em;
 	text-transform: uppercase;
@@ -289,34 +291,42 @@ button {
 	color: var(--accent);
 }
 .setup__lede {
-	max-width: 36rem;
-	font-size: 1.35rem;
-	line-height: 1.45;
+	max-width: 34rem;
+	margin: 0;
+	font-size: clamp(1.05rem, 2.3vh, 1.3rem);
+	line-height: 1.4;
 	color: var(--chalk-dim);
 }
 .setup__options {
 	display: grid;
 	grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
-	gap: 1.25rem;
-	max-width: 64rem;
-	margin-top: 2.5rem;
+	gap: 1rem;
+	max-width: 68rem;
+	margin-top: clamp(0.9rem, 3.4vh, 2.5rem);
+}
+@media (max-width: 1000px) {
+	.setup__options {
+		grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+	}
 }
 .option {
 	background: rgb(20 21 24 / 0.82);
 	border: 2px solid var(--stone-3);
 	border-radius: 4px 10px 6px 12px / 10px 4px 12px 6px;
-	padding: 1.5rem;
+	padding: 1.1rem 1.25rem 1.25rem;
 }
 .option h2 {
 	font-family: var(--display);
 	font-weight: 400;
-	font-size: 1.5rem;
+	font-size: 1.4rem;
 	letter-spacing: 0.02em;
-	margin: 0 0 0.5rem;
+	margin: 0 0 0.4rem;
 }
 .option p {
+	margin: 0 0 0.8rem;
+	font-size: 0.98rem;
 	color: var(--chalk-dim);
-	line-height: 1.45;
+	line-height: 1.4;
 }
 /* Paste-a-key form */
 .key-form {
@@ -324,6 +334,35 @@ button {
 	gap: 0.6rem;
 	justify-items: start;
 	margin-top: 1rem;
+}
+/* On the landing page: key and Sync button share a row. */
+.key-form--inline {
+	grid-template-columns: minmax(0, 1fr) auto;
+	align-items: center;
+	gap: 0.5rem 0.6rem;
+	margin-top: 0;
+}
+/* The card's text already names the key; keep the label for screen readers only. */
+.key-form--inline .key-form__label {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+.key-form--inline .key-form__remember,
+.key-form--inline .error {
+	grid-column: 1 / -1;
+}
+.key-form--inline .key-form__input {
+	grid-row: 1;
+}
+.key-form--inline .btn {
+	grid-row: 1;
+	grid-column: 2;
+	font-size: 1.1rem;
+	padding: 0.55em 1.1em;
 }
 .key-form__label {
 	font-size: 0.85rem;

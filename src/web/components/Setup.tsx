@@ -35,9 +35,9 @@ export function Setup({ onChanged }: { onChanged: () => void }) {
 						<a href="https://www.thecrag.com/en/article/logbookreadapi" target="_blank" rel="noopener noreferrer">
 							Logbook Read API key
 						</a>
-						. We read your logbook one page a second and keep it in this browser only. Notes are never kept.
+						. It stays in this browser, and notes are never kept.
 					</p>
-					<KeyForm onChanged={onChanged} />
+					<KeyForm onChanged={onChanged} inline />
 				</div>
 				<div className="option">
 					<h2>Upload a CSV export</h2>
@@ -45,7 +45,7 @@ export function Setup({ onChanged }: { onChanged: () => void }) {
 						<a href="https://www.thecrag.com/en/article/exportlogbook" target="_blank" rel="noopener noreferrer">
 							Export your logbook as CSV
 						</a>{' '}
-						from theCrag, then choose the file. It's read in your browser and never uploaded.
+						from theCrag and choose the file. It never leaves your browser.
 					</p>
 					<CsvButton className="btn btn--light" disabled={!!busy} onFile={(f) => run('Importing', () => importCsv(f))}>
 						{busy === 'Importing' ? 'Importing…' : 'Choose CSV file'}

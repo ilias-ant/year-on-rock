@@ -54,16 +54,24 @@ export function CsvButton({
 }
 
 /** Paste a Logbook Read key and sync. The key goes to theCrag through the app's pass-through only. */
-export function KeyForm({ onChanged, compact = false }: { onChanged: () => void; compact?: boolean }) {
+export function KeyForm({
+	onChanged,
+	compact = false,
+	inline = false
+}: {
+	onChanged: () => void;
+	compact?: boolean;
+	/** Key and button on one row (landing page). */
+	inline?: boolean;
+}) {
 	const { busy, setBusy, error, run } = useDataActions(onChanged);
 	const [key, setKey] = useState('');
 	const [remember, setRemember] = useState(false);
 	const id = useId();
-	const sync = () =>
-		run('Syncing', () => syncFromTheCrag(key.trim(), remember, (done, total) => setBusy(`Syncing ${done} of ${total}`)));
+	const sync = () => run('Syncing', () => syncFromTheCrag(key.trim(), remember, (done, total) => setBusy(`Syncing ${done} of ${total}`)));
 	return (
 		<form
-			className={`key-form${compact ? ' key-form--compact' : ''}`}
+			className={`key-form${compact ? ' key-form--compact' : ''}${inline ? ' key-form--inline' : ''}`}
 			onSubmit={(e) => {
 				e.preventDefault();
 				if (key.trim()) void sync();
@@ -84,11 +92,11 @@ export function KeyForm({ onChanged, compact = false }: { onChanged: () => void;
 				disabled={!!busy}
 			/>
 			<label className="key-form__remember">
-				<input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} disabled={!!busy} /> Remember on
-				this device
+				<input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} disabled={!!busy} /> Remember on this
+				device
 			</label>
 			<button className={`btn btn--primary${compact ? ' btn--sm' : ''}`} type="submit" disabled={!!busy || !key.trim()}>
-				{busy ? `${busy}…` : 'Sync my logbook'}
+				{busy ? `${busy}…` : inline ? 'Sync' : 'Sync my logbook'}
 			</button>
 			{error && (
 				<p className="error" role="alert">
