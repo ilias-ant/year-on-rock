@@ -1230,6 +1230,17 @@ code {
 	margin: 0;
 	color: var(--accent);
 }
+/* Fixed-size slots, so the card lays out the same whatever the name, persona, or lists. */
+.summary__name {
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.summary__persona {
+	display: flex;
+	align-items: center;
+	height: 13cqw;
+}
 .summary__title {
 	font-size: 17cqw;
 	line-height: 0.95;
@@ -1266,12 +1277,21 @@ code {
 	gap: 4cqw;
 	margin-top: 2cqw;
 }
+.summary__lists > div {
+	min-width: 0;
+}
 .summary__lists ol {
 	padding-left: 5cqw;
 	margin-top: 1.5cqw;
 	font-weight: 600;
 	font-size: 4.8cqw;
 	line-height: 1.35;
+	min-height: calc(3 * 1.35em);
+}
+.summary__lists li {
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
 }
 .summary__lists b {
 	color: var(--accent);

@@ -587,15 +587,25 @@ export function buildSlides(w: YearReview): SlideDef[] {
 	return slides;
 }
 
+/** Up to three standout sends (project of the year, hardest send, hardest first go, …), hardest first. */
+function bigSends(w: YearReview): ClimbRef[] {
+	const picks = [w.project?.climb, w.hardest, w.hardestFirstGo, ...w.hardestByDiscipline];
+	const seen = new Set<string>();
+	return picks
+		.filter((c): c is ClimbRef => c != null && c.grade != null && !seen.has(c.ascentId) && !!seen.add(c.ascentId))
+		.slice(0, 3)
+		.sort((a, b) => (b.score ?? -Infinity) - (a.score ?? -Infinity));
+}
+
 export function Summary({ w }: { w: YearReview }) {
 	const t = w.totals;
 	return (
 		<div className="summary">
 			<div className="summary__head rise" style={d(0.1)}>
-				<p className="hand hand--lg">{w.climber?.name ?? 'My year'}</p>
+				<p className="hand hand--lg summary__name">{w.climber?.name ?? 'My year'}</p>
 				<p className="chalk-text summary__title">{w.year} on rock</p>
 			</div>
-			<p className="rise" style={d(0.2)}>
+			<p className="summary__persona rise" style={d(0.2)}>
 				<Tape tilt={-2} className="tape--md tape--one-line" style={tapeFit(w.personality.title)}>
 					{w.personality.title}
 				</Tape>
@@ -627,16 +637,11 @@ export function Summary({ w }: { w: YearReview }) {
 				<div>
 					<small>Big sends</small>
 					<ol>
-						{w.project && (
-							<li>
-								{splitName(w.project.climb.route)[0]} <b>{w.project.climb.grade}</b>
+						{bigSends(w).map((c) => (
+							<li key={c.ascentId}>
+								<b className="grade">{c.grade}</b> {splitName(c.route)[0]}
 							</li>
-						)}
-						{w.hardest && (!w.project || w.hardest.ascentId !== w.project.climb.ascentId) && (
-							<li>
-								{splitName(w.hardest.route)[0]} <b>{w.hardest.grade}</b>
-							</li>
-						)}
+						))}
 					</ol>
 				</div>
 			</div>
