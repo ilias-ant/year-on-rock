@@ -423,7 +423,9 @@ code {
 }
 .hero__hand {
 	font-size: clamp(1.8rem, 3vw, 2.6rem);
-	margin: 0;
+	line-height: 1.15;
+	/* Anton's figures rise above the title's tight line box; keep the script clear of them. */
+	margin: 0 0 0.4em;
 	color: var(--accent);
 	transform: rotate(-2deg);
 }

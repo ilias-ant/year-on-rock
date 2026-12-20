@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
 import type { Status } from '../../shared/types.ts';
 import type { YearReview } from '../../shared/yearReview.ts';
-import { fmt, useInView } from '../lib.ts';
+import { fmt, plural, useInView } from '../lib.ts';
 import { buildSlides, type SlideDef } from '../slides.tsx';
 import { RockFace, Tape } from './chalk.tsx';
 import { DataMenu } from './DataMenu.tsx';
@@ -63,8 +63,8 @@ export function Dashboard({
 					<p className="hand hero__hand">{name ? `${name}, this was your` : 'This was your'}</p>
 					<h1 className="chalk-text hero__title">{w.year}</h1>
 					<p className="hero__lede">
-						{fmt(w.totals.days)} days on rock, {fmt(w.totals.ascents)} logs and {fmt(w.totals.metres)} metres of climbing.
-						Verdict: <b>{w.personality.title}</b>.
+						{plural(w.totals.days, 'day')} on rock, {plural(w.totals.ascents, 'log')} and {plural(w.totals.metres, 'metre')} of
+						climbing.
 					</p>
 					<div className="hero__actions">
 						<button className="btn btn--primary" onClick={() => setOpen(0)}>
