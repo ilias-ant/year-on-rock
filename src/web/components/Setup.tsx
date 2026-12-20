@@ -10,60 +10,66 @@ export function Setup({ onChanged }: { onChanged: () => void }) {
 			<div className="page-rock" aria-hidden="true">
 				<RockFace rock="basalt" />
 			</div>
-			<RopeAndBrush className="setup__kit" />
-			<Tape tilt={-3}>Year on Rock</Tape>
-			<h1 className="chalk-text setup__title">
-				Your year
-				<br />
-				<span className="accent">on rock.</span>
-			</h1>
-			<p className="hand setup__slogan">Like Spotify Wrapped, but for your climbing year.</p>
-			<p className="setup__lede">
-				Turn your theCrag logbook into a story you can share: days on rock, hardest sends, project of the year, and your climbing
-				personality.
-			</p>
-			<ul className="setup__facts">
-				<li>Free</li>
-				<li>No sign-up</li>
-				<li>Your logbook stays in your browser</li>
-			</ul>
-			<div className="setup__options">
-				<div className="option">
-					<h2>Sync with theCrag</h2>
-					<p>
-						Supporters can paste a{' '}
-						<a href="https://www.thecrag.com/en/article/logbookreadapi" target="_blank" rel="noopener noreferrer">
-							Logbook Read API key
-						</a>
-						. It stays in this browser, and notes are never kept.
+			<div className="setup__inner">
+				<div className="setup__hero">
+					<div className="setup__intro">
+						<Tape tilt={-3}>Year on Rock</Tape>
+						<h1 className="chalk-text setup__title">
+							Your year
+							<br />
+							<span className="accent">on rock.</span>
+						</h1>
+						<p className="hand setup__slogan">Like Spotify Wrapped, but for your climbing year.</p>
+						<p className="setup__lede">
+							Turn your theCrag logbook into a story you can share: days on rock, hardest sends, project of the year, and your climbing
+							personality.
+						</p>
+						<ul className="setup__facts">
+							<li>Free</li>
+							<li>No sign-up</li>
+							<li>Your logbook stays in your browser</li>
+						</ul>
+					</div>
+					<RopeAndBrush className="setup__kit" />
+				</div>
+				<div className="setup__options">
+					<div className="option">
+						<h2>Sync with theCrag</h2>
+						<p>
+							Supporters can paste a{' '}
+							<a href="https://www.thecrag.com/en/article/logbookreadapi" target="_blank" rel="noopener noreferrer">
+								Logbook Read API key
+							</a>
+							. It stays in this browser, and notes are never kept.
+						</p>
+						<KeyForm onChanged={onChanged} inline />
+					</div>
+					<div className="option">
+						<h2>Upload a CSV export</h2>
+						<p>
+							<a href="https://www.thecrag.com/en/article/exportlogbook" target="_blank" rel="noopener noreferrer">
+								Export your logbook as CSV
+							</a>{' '}
+							from theCrag and choose the file. It never leaves your browser.
+						</p>
+						<CsvButton className="btn btn--light" disabled={!!busy} onFile={(f) => run('Importing', () => importCsv(f))}>
+							{busy === 'Importing' ? 'Importing…' : 'Choose CSV file'}
+						</CsvButton>
+					</div>
+					<div className="option">
+						<h2>Just looking?</h2>
+						<p>Try it with an invented climber's year.</p>
+						<button className="btn btn--ghost" disabled={!!busy} onClick={() => run('Loading', loadDemo)}>
+							Load demo data
+						</button>
+					</div>
+				</div>
+				{error && (
+					<p className="error" role="alert">
+						{error}
 					</p>
-					<KeyForm onChanged={onChanged} inline />
-				</div>
-				<div className="option">
-					<h2>Upload a CSV export</h2>
-					<p>
-						<a href="https://www.thecrag.com/en/article/exportlogbook" target="_blank" rel="noopener noreferrer">
-							Export your logbook as CSV
-						</a>{' '}
-						from theCrag and choose the file. It never leaves your browser.
-					</p>
-					<CsvButton className="btn btn--light" disabled={!!busy} onFile={(f) => run('Importing', () => importCsv(f))}>
-						{busy === 'Importing' ? 'Importing…' : 'Choose CSV file'}
-					</CsvButton>
-				</div>
-				<div className="option">
-					<h2>Just looking?</h2>
-					<p>Try it with an invented climber's year.</p>
-					<button className="btn btn--ghost" disabled={!!busy} onClick={() => run('Loading', loadDemo)}>
-						Load demo data
-					</button>
-				</div>
+				)}
 			</div>
-			{error && (
-				<p className="error" role="alert">
-					{error}
-				</p>
-			)}
 		</main>
 	);
 }
