@@ -20,7 +20,7 @@ _Screenshots use the built-in demo logbook; every climber, crag and route in it 
 Open the app and pick a data source:
 
 - **Sync with theCrag**: paste your own [Logbook Read API key](https://www.thecrag.com/en/article/logbookreadapi) (a theCrag supporter feature). The app reads your logbook one page a second, only when you press Sync.
-- **Upload a CSV export**: export your logbook from your theCrag profile and choose the file. It's parsed in your browser and never uploaded.
+- **Upload a CSV export**: [export your logbook](https://www.thecrag.com/en/article/exportlogbook) from theCrag as CSV and choose the file. It's parsed in your browser and never uploaded.
 - **Demo data**: an invented climber, if you just want to look around.
 
 ## Privacy

@@ -23,14 +23,19 @@ export function Setup({ onChanged }: { onChanged: () => void }) {
 				<div className="option">
 					<h2>Sync with theCrag</h2>
 					<p>
-						Supporters can paste a <a href="https://www.thecrag.com/en/article/logbookreadapi">Logbook Read API key</a>. We read your logbook
+						Supporters can paste a <a href="https://www.thecrag.com/en/article/logbookreadapi" target="_blank" rel="noopener noreferrer">Logbook Read API key</a>. We read your logbook
 						one page a second and keep it in this browser only. Notes are never kept.
 					</p>
 					<KeyForm onChanged={onChanged} />
 				</div>
 				<div className="option">
 					<h2>Upload a CSV export</h2>
-					<p>Export your logbook as CSV from your theCrag profile and choose the file. It's read in your browser and never uploaded.</p>
+					<p>
+						<a href="https://www.thecrag.com/en/article/exportlogbook" target="_blank" rel="noopener noreferrer">
+							Export your logbook as CSV
+						</a>{' '}
+						from theCrag, then choose the file. It's read in your browser and never uploaded.
+					</p>
 					<CsvButton className="btn btn--light" disabled={!!busy} onFile={(f) => run('Importing', () => importCsv(f))}>
 						{busy === 'Importing' ? 'Importing…' : 'Choose CSV file'}
 					</CsvButton>
