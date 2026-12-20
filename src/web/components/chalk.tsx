@@ -206,15 +206,17 @@ export function Tape({
 	children,
 	color = '#f1ede4',
 	tilt = -2,
-	className = ''
+	className = '',
+	style
 }: {
 	children: ReactNode;
 	color?: string;
 	tilt?: number;
 	className?: string;
+	style?: CSSProperties;
 }) {
 	return (
-		<span className={`tape ${className}`} style={{ '--tape': color, '--tilt': `${tilt}deg` } as CSSProperties}>
+		<span className={`tape ${className}`} style={{ ...style, '--tape': color, '--tilt': `${tilt}deg` } as CSSProperties}>
 			{children}
 		</span>
 	);

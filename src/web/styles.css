@@ -776,6 +776,9 @@ code {
 	font-size: 7.5cqw;
 	white-space: normal;
 }
+.slide .tape--one-line {
+	white-space: nowrap;
+}
 /* Grades keep their case on tape (French 7a is not Font 7A), so they're printed, not markered. */
 /* Anton's lowercase is nearly cap height (6c+ reads as Font 6C+), so grades use Barlow. */
 .grade,

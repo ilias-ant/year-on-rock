@@ -72,6 +72,11 @@ function fit(text: string, max: number, width = 84, charWidth = 0.5): CSSPropert
 	return { fontSize: `${Math.min(max, width / (longest * charWidth))}cqw` };
 }
 
+/** Size a marker-tape label so it stays on one line across the slide (Permanent Marker is wide). */
+function tapeFit(text: string, max = 8.5, width = 80): CSSProperties {
+	return { fontSize: `${Math.min(max, width / (text.length * 0.56 + 1.5))}cqw` };
+}
+
 const firstName = (w: YearReview) => w.climber?.name?.split(/\s+/)[0] ?? w.climber?.login ?? 'climber';
 
 const TICK_CHALK: Record<string, string> = {
@@ -591,16 +596,18 @@ export function Summary({ w }: { w: YearReview }) {
 				<p className="chalk-text summary__title">{w.year} on rock</p>
 			</div>
 			<p className="rise" style={d(0.2)}>
-				<Tape tilt={-2} className="tape--md">{w.personality.title}</Tape>
+				<Tape tilt={-2} className="tape--md tape--one-line" style={tapeFit(w.personality.title)}>
+					{w.personality.title}
+				</Tape>
 			</p>
 			<div className="summary__grid">
 				{[
-					['Days', fmt(t.days)],
-					['Logs', fmt(t.ascents)],
-					['Metres', fmt(t.metres)],
-					['Crags', fmt(t.crags)],
+					[noun(t.days, 'Day'), fmt(t.days)],
+					[noun(t.ascents, 'Log'), fmt(t.ascents)],
+					[noun(Math.round(t.metres), 'Metre'), fmt(t.metres)],
+					[noun(t.crags, 'Crag'), fmt(t.crags)],
 					['Hardest', w.hardest?.grade ?? '–'],
-					['Countries', fmt(t.countries)]
+					[noun(t.countries, 'Country', 'Countries'), fmt(t.countries)]
 				].map(([k, v], i) => (
 					<div key={k} className="summary__stat rise" style={d(0.3 + i * 0.07)}>
 						<b className={`chalk-text${k === 'Hardest' ? ' grade' : ''}`}>{v}</b>
