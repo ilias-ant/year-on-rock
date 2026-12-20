@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { Status } from '../shared/types.ts';
-import type { Wrapped } from '../shared/wrapped.ts';
+import type { YearReview } from '../shared/yearReview.ts';
 import { ChalkDefs } from './components/chalk.tsx';
 import { Dashboard } from './components/Dashboard.tsx';
 import { Setup } from './components/Setup.tsx';
@@ -13,7 +13,7 @@ const yearFromUrl = () => {
 
 export function App() {
 	const [status, setStatus] = useState<Status | null>(null);
-	const [wrapped, setWrapped] = useState<Wrapped | null>(null);
+	const [review, setReview] = useState<YearReview | null>(null);
 	const [year, setYear] = useState<number | undefined>(yearFromUrl);
 	const [error, setError] = useState<string | null>(null);
 
@@ -22,7 +22,7 @@ export function App() {
 			const s = await api.status();
 			setStatus(s);
 			const y = year && s.years.includes(year) ? year : undefined;
-			setWrapped(s.ascentCount ? await api.wrapped(y) : null);
+			setReview(s.ascentCount ? await api.year(y) : null);
 			setError(null);
 		} catch (e) {
 			setError(e instanceof Error ? e.message : 'Could not reach the server.');
@@ -44,7 +44,7 @@ export function App() {
 	const defs = <ChalkDefs />;
 	if (error) return <p className="error error--page">{error}</p>;
 	if (!status) return <div className="loading" aria-label="Loading" />;
-	if (!wrapped)
+	if (!review)
 		return (
 			<>
 				{defs}
@@ -54,7 +54,7 @@ export function App() {
 	return (
 		<>
 			{defs}
-			<Dashboard w={wrapped} status={status} onYear={pickYear} onChanged={load} />
+			<Dashboard w={review} status={status} onYear={pickYear} onChanged={load} />
 		</>
 	);
 }

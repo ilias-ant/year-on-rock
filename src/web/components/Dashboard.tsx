@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import type { Status } from '../../shared/types.ts';
-import type { Wrapped } from '../../shared/wrapped.ts';
+import type { YearReview } from '../../shared/yearReview.ts';
 import { fmt, useInView } from '../lib.ts';
 import { buildSlides, type SlideDef } from '../slides.tsx';
 import { RockFace, Tape } from './chalk.tsx';
@@ -28,7 +28,7 @@ export function Dashboard({
 	onYear,
 	onChanged
 }: {
-	w: Wrapped;
+	w: YearReview;
 	status: Status;
 	onYear: (y: number) => void;
 	onChanged: () => void;
@@ -37,7 +37,7 @@ export function Dashboard({
 	const [open, setOpen] = useState<number | null>(null);
 	const summaryRef = useRef<HTMLDivElement>(null);
 	const name = w.climber?.name?.split(/\s+/)[0];
-	const fileName = `climbing-wrapped-${w.year}.png`;
+	const fileName = `year-on-rock-${w.year}.png`;
 
 	return (
 		<div className="page">
@@ -46,7 +46,7 @@ export function Dashboard({
 			</div>
 			<header className="topbar">
 				<a className="brand" href="/">
-					<Tape tilt={-2}>Climbing Wrapped</Tape>
+					<Tape tilt={-2}>Year on Rock</Tape>
 				</a>
 				<nav className="years" aria-label="Year">
 					{status.years.slice(0, 6).map((y) => (

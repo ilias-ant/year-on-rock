@@ -11,7 +11,7 @@ export function Setup({ status, onChanged }: { status: Status; onChanged: () => 
 				<RockFace rock="basalt" />
 			</div>
 			<Handprint />
-			<Tape tilt={-3}>Climbing Wrapped</Tape>
+			<Tape tilt={-3}>Year on Rock</Tape>
 			<h1 className="chalk-text setup__title">
 				Your year
 				<br />

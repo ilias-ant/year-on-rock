@@ -1,11 +1,11 @@
 import type { CSSProperties } from 'react';
-import type { Wrapped } from '../../shared/wrapped.ts';
+import type { YearReview } from '../../shared/yearReview.ts';
 import { day, monthShort } from '../lib.ts';
 
 const delay = (i: number, step = 0.06, base = 0.3): CSSProperties =>
 	({ '--d': `${base + i * step}s` }) as CSSProperties;
 
-export function MonthBars({ months, peak }: { months: Wrapped['months']; peak: number | null }) {
+export function MonthBars({ months, peak }: { months: YearReview['months']; peak: number | null }) {
 	const max = Math.max(1, ...months.map((m) => m.days));
 	return (
 		<div className="month-bars" role="img" aria-label="Climbing days per month">
@@ -21,7 +21,7 @@ export function MonthBars({ months, peak }: { months: Wrapped['months']; peak: n
 }
 
 /** Twelve tiny month grids; a dot for each climbing day, bigger for bigger days. */
-export function YearCalendar({ year, calendar }: { year: number; calendar: Wrapped['calendar'] }) {
+export function YearCalendar({ year, calendar }: { year: number; calendar: YearReview['calendar'] }) {
 	const byDate = new Map(calendar.map((c) => [c.date, c]));
 	const max = Math.max(1, ...calendar.map((c) => c.ascents));
 	return (
@@ -91,7 +91,7 @@ export function Donut({ segments }: { segments: { label: string; value: number; 
 /** Band colours as gym-tape colours: green, blue, yellow, orange, pink. */
 export const BAND_COLORS = ['#a9d98a', '#8cc8ea', '#f3d36b', '#f2a066', '#ef93ba'];
 
-export function Pyramid({ rows, limit = 8 }: { rows: Wrapped['pyramid'][number]['rows']; limit?: number }) {
+export function Pyramid({ rows, limit = 8 }: { rows: YearReview['pyramid'][number]['rows']; limit?: number }) {
 	const shown = rows.slice(0, limit);
 	const max = Math.max(1, ...shown.map((r) => r.count));
 	return (
@@ -121,7 +121,7 @@ export function Pyramid({ rows, limit = 8 }: { rows: Wrapped['pyramid'][number][
 }
 
 /** A stylised map: crags as dots, home as a ring, trips as arcs flying out of home. */
-export function PlaceMap({ w }: { w: Wrapped }) {
+export function PlaceMap({ w }: { w: YearReview }) {
 	const pts = w.places;
 	if (!pts.length) return null;
 	const lats = pts.map((p) => p.lat);

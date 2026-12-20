@@ -30,7 +30,7 @@ export interface Place {
 
 /**
  * One logged ascent. Notes/comments are deliberately not part of this shape:
- * they are private on theCrag and the wrapped never needs them.
+ * they are private on theCrag and the year review never needs them.
  */
 export interface Ascent {
 	id: string;

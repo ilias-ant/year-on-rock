@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { BANDS } from '../shared/grades.ts';
-import type { ClimbRef, Wrapped } from '../shared/wrapped.ts';
-import { MONTHS } from '../shared/wrapped.ts';
+import type { ClimbRef, YearReview } from '../shared/yearReview.ts';
+import { MONTHS } from '../shared/yearReview.ts';
 import { BAND_COLORS, Donut, MonthBars, PlaceMap, Pyramid, YearCalendar } from './components/charts.tsx';
 import { Circled, Handprint, Holds, Tally, Tape, Underline, type Rock } from './components/chalk.tsx';
 import { day, fmt, monthShort, plural, splitName, useCountUp } from './lib.ts';
@@ -72,7 +72,7 @@ function fit(text: string, max: number, width = 84, charWidth = 0.5): CSSPropert
 	return { fontSize: `${Math.min(max, width / (longest * charWidth))}cqw` };
 }
 
-const firstName = (w: Wrapped) => w.climber?.name?.split(/\s+/)[0] ?? w.climber?.login ?? 'climber';
+const firstName = (w: YearReview) => w.climber?.name?.split(/\s+/)[0] ?? w.climber?.login ?? 'climber';
 
 const TICK_CHALK: Record<string, string> = {
 	onsight: CHALK.blue,
@@ -88,7 +88,7 @@ const TICK_CHALK: Record<string, string> = {
 	other: '#9a9a9a'
 };
 
-function tickHeadline(w: Wrapped): [string, string] {
+function tickHeadline(w: YearReview): [string, string] {
 	const top = w.ticks[0];
 	if (!top) return ['', ''];
 	const firstGo = w.ticks.filter((t) => t.kind === 'onsight' || t.kind === 'flash').reduce((s, t) => s + t.count, 0);
@@ -98,7 +98,7 @@ function tickHeadline(w: Wrapped): [string, string] {
 	return [`${fmt(top.count)} ${top.label.toLowerCase()}s.`, 'Your tick of choice.'];
 }
 
-export function buildSlides(w: Wrapped): SlideDef[] {
+export function buildSlides(w: YearReview): SlideDef[] {
 	const t = w.totals;
 	const prev = w.previous;
 	const slides: SlideDef[] = [];
@@ -582,7 +582,7 @@ export function buildSlides(w: Wrapped): SlideDef[] {
 	return slides;
 }
 
-export function Summary({ w }: { w: Wrapped }) {
+export function Summary({ w }: { w: YearReview }) {
 	const t = w.totals;
 	return (
 		<div className="summary">

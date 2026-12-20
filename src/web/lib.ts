@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Status } from '../shared/types.ts';
-import type { Wrapped } from '../shared/wrapped.ts';
+import type { YearReview } from '../shared/yearReview.ts';
 
-const HEADERS = { 'x-requested-with': 'climbing-wrapped' };
+const HEADERS = { 'x-requested-with': 'year-on-rock' };
 
 async function call<T>(path: string, init?: RequestInit): Promise<T> {
 	const res = await fetch(path, { ...init, headers: { ...HEADERS, ...init?.headers } });
@@ -13,7 +13,7 @@ async function call<T>(path: string, init?: RequestInit): Promise<T> {
 
 export const api = {
 	status: () => call<Status>('/api/status'),
-	wrapped: (year?: number) => call<Wrapped>(`/api/wrapped${year ? `?year=${year}` : ''}`),
+	year: (year?: number) => call<YearReview>(`/api/year${year ? `?year=${year}` : ''}`),
 	sync: () => call<Status>('/api/sync', { method: 'POST' }),
 	demo: () => call<Status>('/api/demo', { method: 'POST' }),
 	clear: () => call<Status>('/api/data', { method: 'DELETE' }),

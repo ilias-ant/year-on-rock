@@ -1,5 +1,5 @@
 /**
- * The year-in-review engine. Pure: ascents in, a `Wrapped` out, so the dashboard and a
+ * The year-in-review engine. Pure: ascents in, a `YearReview` out, so the dashboard and a
  * future video renderer can share it.
  */
 import { bandOf, firstGrade } from './grades.ts';
@@ -30,7 +30,7 @@ export interface Personality {
 	evidence: string;
 }
 
-export interface Wrapped {
+export interface YearReview {
 	year: number;
 	climber: Profile | null;
 	totals: {
@@ -186,7 +186,7 @@ export function defaultYear(ascents: Ascent[], today = new Date()): number | nul
 
 function streakAndBreak(days: string[]) {
 	const sorted = [...days].sort();
-	let longestBreak: Wrapped['longestBreak'] = null;
+	let longestBreak: YearReview['longestBreak'] = null;
 	for (let i = 1; i < sorted.length; i++) {
 		const gap = dayIndex(sorted[i]) - dayIndex(sorted[i - 1]) - 1;
 		if (gap > 0 && (!longestBreak || gap > longestBreak.days))
@@ -201,7 +201,7 @@ function streakAndBreak(days: string[]) {
 		if (!firstDayOfWeek.has(weekOf(d))) firstDayOfWeek.set(weekOf(d), d);
 		lastDayOfWeek.set(weekOf(d), d);
 	}
-	let best: Wrapped['longestWeekStreak'] = null;
+	let best: YearReview['longestWeekStreak'] = null;
 	let start = 0;
 	for (let i = 0; i < weeks.length; i++) {
 		if (i > 0 && weeks[i] !== weeks[i - 1] + 1) start = i;
@@ -212,7 +212,7 @@ function streakAndBreak(days: string[]) {
 	return { longestBreak, longestWeekStreak: best };
 }
 
-function choosePersonality(w: Omit<Wrapped, 'personality' | 'facts'>): Personality {
+function choosePersonality(w: Omit<YearReview, 'personality' | 'facts'>): Personality {
 	const t = w.totals;
 	const share = (kinds: TickKind[]) =>
 		t.ascents ? w.ticks.filter((k) => kinds.includes(k.kind)).reduce((s, k) => s + k.count, 0) / t.ascents : 0;
@@ -294,7 +294,7 @@ function choosePersonality(w: Omit<Wrapped, 'personality' | 'facts'>): Personali
 	};
 }
 
-function buildFacts(w: Omit<Wrapped, 'facts'>): string[] {
+function buildFacts(w: Omit<YearReview, 'facts'>): string[] {
 	const facts: string[] = [];
 	const t = w.totals;
 	if (t.metres >= 100) {
@@ -339,7 +339,7 @@ export const MONTHS = [
 	'December'
 ];
 
-export function computeWrapped(all: Ascent[], profile: Profile | null, year: number): Wrapped {
+export function computeYearReview(all: Ascent[], profile: Profile | null, year: number): YearReview {
 	const inYear = (a: Ascent) => a.date.startsWith(`${year}-`);
 	const ascents = all.filter(inYear).sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
 	const before = all.filter((a) => a.date < `${year}-01-01`);
@@ -397,8 +397,8 @@ export function computeWrapped(all: Ascent[], profile: Profile | null, year: num
 		.sort((a, b) => b.days.size - a.days.size);
 	const homeCrag = located[0]?.a.crag;
 	const home = homeCrag ? { name: homeCrag.name, lat: homeCrag.lat!, lon: homeCrag.lon! } : null;
-	const trips: Wrapped['trips'] = [];
-	let farthest: Wrapped['farthest'] = null;
+	const trips: YearReview['trips'] = [];
+	let farthest: YearReview['farthest'] = null;
 	if (home) {
 		const awayDays = new Map<string, Ascent[]>();
 		for (const a of ascents) {
@@ -453,8 +453,8 @@ export function computeWrapped(all: Ascent[], profile: Profile | null, year: num
 	// Project of the year: the sent route that took the most sessions, counting earlier years.
 	const byRoute = new Map<string, Ascent[]>();
 	for (const a of all) byRoute.set(a.route.id, [...(byRoute.get(a.route.id) ?? []), a]);
-	let project: Wrapped['project'] = null;
-	let unfinished: Wrapped['unfinished'] = null;
+	let project: YearReview['project'] = null;
+	let unfinished: YearReview['unfinished'] = null;
 	for (const list of byRoute.values()) {
 		const history = [...list].sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
 		const send = history.find((a) => a.isSend && inYear(a));
@@ -494,9 +494,9 @@ export function computeWrapped(all: Ascent[], profile: Profile | null, year: num
 	}
 
 	// Grade pyramid of sends, one per discipline
-	const pyramid: Wrapped['pyramid'] = [];
+	const pyramid: YearReview['pyramid'] = [];
 	for (const d of ['sport', 'trad', 'boulder', 'other'] as Discipline[]) {
-		const rows = new Map<string, Wrapped['pyramid'][number]['rows'][number]>();
+		const rows = new Map<string, YearReview['pyramid'][number]['rows'][number]>();
 		for (const a of sends) {
 			if (a.route.discipline !== d || a.route.score == null || !a.route.grade) continue;
 			// `6a/a+` and `6a+/b` join the bucket of their first grade.
@@ -517,7 +517,7 @@ export function computeWrapped(all: Ascent[], profile: Profile | null, year: num
 	pyramid.sort((a, b) => b.rows.reduce((s, r) => s + r.count, 0) - a.rows.reduce((s, r) => s + r.count, 0));
 
 	// Time
-	const months: Wrapped['months'] = Array.from({ length: 12 }, (_, month) => {
+	const months: YearReview['months'] = Array.from({ length: 12 }, (_, month) => {
 		const list = ascents.filter((a) => Number(a.date.slice(5, 7)) - 1 === month);
 		return {
 			month,
@@ -546,7 +546,7 @@ export function computeWrapped(all: Ascent[], profile: Profile | null, year: num
 	for (const a of sends)
 		if ((a.route.stars ?? 0) >= 3 || /classic/i.test(a.quality ?? ''))
 			if (!classicRoutes.has(a.route.id)) classicRoutes.set(a.route.id, a);
-	const dna: Wrapped['dna'] = [];
+	const dna: YearReview['dna'] = [];
 	for (const category of ['Rock type', 'Steepness', 'Aspect']) {
 		const counts = new Map<string, number>();
 		let tagged = 0;
@@ -576,7 +576,7 @@ export function computeWrapped(all: Ascent[], profile: Profile | null, year: num
 			}
 		: null;
 
-	const base: Omit<Wrapped, 'personality' | 'facts'> = {
+	const base: Omit<YearReview, 'personality' | 'facts'> = {
 		year,
 		climber: profile,
 		totals: {

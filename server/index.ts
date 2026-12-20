@@ -5,7 +5,7 @@ import { Hono } from 'hono';
 import { demoLogbook } from '../src/shared/demo.ts';
 import { fromCsvRow } from '../src/shared/normalize.ts';
 import type { Ascent, Status } from '../src/shared/types.ts';
-import { availableYears, computeWrapped, defaultYear } from '../src/shared/wrapped.ts';
+import { availableYears, computeYearReview, defaultYear } from '../src/shared/yearReview.ts';
 import { clearLogbook, loadLogbook, saveLogbook } from './store.ts';
 import { fetchLogbook } from './thecrag.ts';
 
@@ -15,7 +15,7 @@ const MAX_CSV_BYTES = 25 * 1024 * 1024;
 
 // Mutations need a custom header, which a cross-site form or fetch can't send without CORS.
 app.use('/api/*', async (c, next) => {
-	if (c.req.method !== 'GET' && c.req.header('x-requested-with') !== 'climbing-wrapped')
+	if (c.req.method !== 'GET' && c.req.header('x-requested-with') !== 'year-on-rock')
 		return c.json({ error: 'Missing request header.' }, 403);
 	await next();
 });
@@ -85,13 +85,13 @@ app.delete('/api/data', async (c) => {
 	return c.json(await status());
 });
 
-app.get('/api/wrapped', async (c) => {
+app.get('/api/year', async (c) => {
 	const book = await loadLogbook();
 	if (!book?.ascents.length) return c.json({ error: 'No logbook loaded yet.' }, 404);
 	const asked = Number(c.req.query('year'));
 	const year = Number.isInteger(asked) && asked > 1900 ? asked : defaultYear(book.ascents);
 	if (year == null) return c.json({ error: 'No dated ascents in this logbook.' }, 404);
-	return c.json(computeWrapped(book.ascents, book.profile, year));
+	return c.json(computeYearReview(book.ascents, book.profile, year));
 });
 
 if (process.env.NODE_ENV === 'production') {
@@ -102,5 +102,5 @@ if (process.env.NODE_ENV === 'production') {
 const port = Number(process.env.PORT ?? (process.env.NODE_ENV === 'production' ? 5180 : 5181));
 const hostname = process.env.HOST ?? '127.0.0.1';
 serve({ fetch: app.fetch, port, hostname }, (info) => {
-	console.log(`climbing-wrapped API listening on http://${hostname}:${info.port}`);
+	console.log(`year-on-rock API listening on http://${hostname}:${info.port}`);
 });

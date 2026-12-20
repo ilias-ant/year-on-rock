@@ -4,7 +4,7 @@ import { bandOf, gradeScore } from './grades.ts';
 import { calendarDay, fromApiAscent, fromCsvRow, heightMetres, splitPartners } from './normalize.ts';
 import { classifyTick } from './ticks.ts';
 import type { Ascent } from './types.ts';
-import { computeWrapped, defaultYear } from './wrapped.ts';
+import { computeYearReview, defaultYear } from './yearReview.ts';
 
 let seq = 0;
 function ascent(over: Partial<Ascent> & { date: string }, route: Partial<Ascent['route']> = {}): Ascent {
@@ -134,7 +134,7 @@ describe('normalise', () => {
 	});
 });
 
-describe('computeWrapped', () => {
+describe('computeYearReview', () => {
 	it('finds a project that spans years and only counts work up to the send', () => {
 		const p = { id: 'proj', name: 'The Project', grade: '7a+' };
 		const all = [
@@ -144,7 +144,7 @@ describe('computeWrapped', () => {
 			ascent({ date: '2026-04-01', tick: 'Red point' }, p), // a repeat, not more work
 			ascent({ date: '2026-03-02', tick: 'Onsight' }, { id: 'easy', grade: '6a' })
 		];
-		const w = computeWrapped(all, null, 2026);
+		const w = computeYearReview(all, null, 2026);
 		expect(w.project).toMatchObject({ sessions: 3, tries: 6, firstTried: '2025-11-01', spannedYears: true });
 		expect(w.project?.climb.date).toBe('2026-03-01');
 		expect(w.hardest?.grade).toBe('7a+');
@@ -152,7 +152,7 @@ describe('computeWrapped', () => {
 
 	it('reports unsent routes as unfinished business, not as a project', () => {
 		const u = { id: 'open', name: 'Nemesis', grade: '7b+' };
-		const w = computeWrapped(
+		const w = computeYearReview(
 			[ascent({ date: '2026-05-01', tick: 'Hang dog' }, u), ascent({ date: '2026-06-01', tick: 'Attempt' }, u)],
 			null,
 			2026
@@ -168,13 +168,13 @@ describe('computeWrapped', () => {
 			ascent({ date: '2026-06-01' }, { id: 's2', grade: '7a' }),
 			ascent({ date: '2026-06-02' }, { id: 's3', grade: '6b' })
 		];
-		const w = computeWrapped(all, null, 2026);
+		const w = computeYearReview(all, null, 2026);
 		expect(w.previous?.hardest?.grade).toBe('6c');
 		expect(w.facts.some((f) => f.includes('up from 6c'))).toBe(true);
 	});
 
 	it('merges slash grades into one pyramid row', () => {
-		const w = computeWrapped(
+		const w = computeYearReview(
 			[ascent({ date: '2026-01-01' }, { id: 'x', grade: '6a/a+' }), ascent({ date: '2026-01-02' }, { id: 'y', grade: '6a' })],
 			null,
 			2026
@@ -189,14 +189,14 @@ describe('computeWrapped', () => {
 			ascent({ date: '2026-10-17', crag: away, country: 'Hesperia' }),
 			ascent({ date: '2026-10-19', crag: away, country: 'Hesperia' })
 		];
-		const w = computeWrapped(all, null, 2026);
+		const w = computeYearReview(all, null, 2026);
 		expect(w.home?.name).toBe('Home Crag');
 		expect(w.trips).toEqual([expect.objectContaining({ name: 'Faraway Canyon', days: 2, country: 'Hesperia' })]);
 		expect(w.farthest?.km).toBeGreaterThan(1500);
 	});
 
 	it('counts week streaks across a year boundary of weeks and the longest break', () => {
-		const w = computeWrapped(
+		const w = computeYearReview(
 			['2026-01-05', '2026-01-12', '2026-01-19', '2026-03-01'].map((date) => ascent({ date })),
 			null,
 			2026
@@ -208,7 +208,7 @@ describe('computeWrapped', () => {
 	it('wraps the demo logbook end to end', () => {
 		const book = demoLogbook(2026);
 		expect(defaultYear(book.ascents, new Date('2026-12-20'))).toBe(2026);
-		const w = computeWrapped(book.ascents, book.profile, 2026);
+		const w = computeYearReview(book.ascents, book.profile, 2026);
 		expect(w.totals.ascents).toBeGreaterThan(50);
 		expect(w.trips.length).toBeGreaterThan(0);
 		expect(w.project).not.toBeNull();

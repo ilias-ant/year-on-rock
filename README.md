@@ -1,4 +1,4 @@
-# Climbing Wrapped
+# Year on Rock
 
 Your year on rock, chalked onto stone, from your [theCrag](https://www.thecrag.com) logbook.
 
@@ -45,9 +45,9 @@ Then choose a data source on the first screen:
 | --- | --- |
 | `src/shared/normalize.ts` | theCrag API and CSV rows → one `Ascent` shape |
 | `src/shared/grades.ts` | Grade → theCrag's universal difficulty score (French, Font, YDS, V, Ewbank), so grades compare across systems |
-| `src/shared/wrapped.ts` | The year-in-review engine: pure function, ascents in, `Wrapped` out |
+| `src/shared/yearReview.ts` | The year-in-review engine: pure function, ascents in, `YearReview` out |
 | `src/web/slides.tsx` | Every story slide, as a 9:16 poster sized in container units |
-| `server/` | Small Hono server: sync, CSV import, demo, `GET /api/wrapped?year=` |
+| `server/` | Small Hono server: sync, CSV import, demo, `GET /api/year?year=` |
 
 The slides are sized in container query units, so the same component renders as a dashboard tile, a full-screen story, and a 1080×1920 image. That is deliberate: they are the storyboard for the planned **video** version, which can render the same React components frame by frame (for example with Remotion).
 

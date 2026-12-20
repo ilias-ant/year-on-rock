@@ -1,8 +1,8 @@
 {
-  "name": "climbing-wrapped",
+  "name": "year-on-rock",
   "version": "0.1.0",
   "private": true,
-  "description": "Your year on rock, Wrapped-style, from your theCrag logbook.",
+  "description": "Your year on rock, YearReview-style, from your theCrag logbook.",
   "license": "AGPL-3.0-only",
   "type": "module",
   "engines": {
