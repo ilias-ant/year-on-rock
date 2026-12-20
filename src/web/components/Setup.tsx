@@ -1,5 +1,5 @@
 import { importCsv, loadDemo } from '../data/sources.ts';
-import { Handprint, RockFace, Tape } from './chalk.tsx';
+import { ChalkBag, RockFace, Tape } from './chalk.tsx';
 import { CsvButton, KeyForm, useDataActions } from './DataMenu.tsx';
 
 export function Setup({ onChanged }: { onChanged: () => void }) {
@@ -9,7 +9,7 @@ export function Setup({ onChanged }: { onChanged: () => void }) {
 			<div className="page-rock" aria-hidden="true">
 				<RockFace rock="basalt" />
 			</div>
-			<Handprint />
+			<ChalkBag className="setup__kit" />
 			<Tape tilt={-3}>Year on Rock</Tape>
 			<h1 className="chalk-text setup__title">
 				Your year

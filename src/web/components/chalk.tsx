@@ -186,6 +186,55 @@ export function Handprint({ className = '', flip = false }: { className?: string
 	);
 }
 
+/** A sport chalk bag on its waist belt, with a boar's-hair brush in the holder, sketched in chalk. */
+export function ChalkBag({ className = '' }: { className?: string }) {
+	const bristles = Array.from({ length: 18 }, (_, i) => 65 + i * 3);
+	return (
+		<svg className={`chalk-bag ${className}`} viewBox="0 0 260 300" aria-hidden="true">
+			{/* Chalk dust settled under the bag. */}
+			<g className="chalk-bag__dust">
+				<ellipse cx="132" cy="276" rx="92" ry="12" />
+				<circle cx="44" cy="266" r="6" />
+				<circle cx="222" cy="270" r="4" />
+				<circle cx="206" cy="284" r="3" />
+			</g>
+			<g className="chalk-bag__lines">
+				{/* Waist belt behind the bag, with a buckle on one side. */}
+				<path className="chalk-bag__fill" d="M14 118 C50 108 90 106 130 106 C170 106 212 108 246 118 L246 132 C212 122 170 120 130 120 C90 120 50 122 14 132 Z" />
+				<path d="M14 118 C50 108 90 106 130 106 C170 106 212 108 246 118 M14 132 C50 122 90 120 130 120 C170 120 212 122 246 132" />
+				<rect x="214" y="108" width="24" height="26" rx="4" transform="rotate(8 226 121)" className="chalk-bag__fill" />
+				<path d="M220 115 l12 2 M219 127 l12 2" className="chalk-bag__stitch" />
+				{/* Body flares a little towards the base, with a coloured band. */}
+				<path className="chalk-bag__fill" d="M74 92 C70 150 66 205 66 250 C66 272 198 272 198 250 C198 205 194 150 190 92 Z" />
+				<path className="chalk-bag__band" d="M70 160 C70 176 194 176 194 160 L195 186 C195 203 69 203 69 186 Z" />
+				<path d="M74 92 C70 150 66 205 66 250 C66 272 198 272 198 250 C198 205 194 150 190 92" />
+				<path d="M132 114 V266" className="chalk-bag__stitch" />
+				{/* Fleece collar and the open rim, chalk heaped inside. */}
+				<path className="chalk-bag__fill" d="M72 62 V88 C72 108 192 108 192 88 V62 Z" />
+				<path d="M72 62 V88 C72 108 192 108 192 88 V62" />
+				<path className="chalk-bag__fleece" d="M82 84 q4 -5 8 0 q4 5 8 0 M108 91 q4 -5 8 0 q4 5 8 0 M138 91 q4 -5 8 0 q4 5 8 0 M164 84 q4 -5 8 0 q4 5 8 0 M94 74 q4 -4 8 0 M152 76 q4 -4 8 0" />
+				<ellipse cx="132" cy="62" rx="60" ry="15" className="chalk-bag__mouth" />
+				<path className="chalk-bag__chalk" d="M84 64 C96 50 114 56 124 52 C138 47 154 56 168 53 C176 52 180 58 178 64 C162 72 102 73 84 64 Z" />
+				{/* Drawcord through the collar, cinched by a cord lock. */}
+				<path d="M150 102 C154 108 156 114 157 120" />
+				<rect x="150" y="118" width="14" height="20" rx="6" className="chalk-bag__fill" />
+				<path d="M154 138 C152 146 150 150 148 156 M160 138 C162 146 164 150 166 156" />
+				<circle cx="147" cy="159" r="3.5" />
+				<circle cx="167" cy="159" r="3.5" />
+				{/* Boar's-hair brush, slid into the holder on the side. */}
+				<g transform="translate(62 214) rotate(-100)">
+					<rect x="0" y="-4" width="70" height="8" rx="4" className="chalk-bag__fill" />
+					<circle cx="8" cy="0" r="2" />
+					<rect x="60" y="-12" width="60" height="18" rx="5" className="chalk-bag__fill" />
+					<path className="chalk-bag__bristles" d={bristles.map((x) => `M${x} 8 v${13 + (x % 2)}`).join(' ')} />
+				</g>
+				<rect x="50" y="158" width="20" height="26" rx="4" className="chalk-bag__fill" />
+				<path d="M53 165 h14 M53 177 h14" className="chalk-bag__stitch" />
+			</g>
+		</svg>
+	);
+}
+
 /** A few climbing holds outlined in chalk, like a route-setter's sketch. */
 export function Holds({ className = '' }: { className?: string }) {
 	return (
