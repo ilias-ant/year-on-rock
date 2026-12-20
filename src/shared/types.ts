@@ -83,5 +83,6 @@ export interface Status {
 	syncedAt: string | null;
 	ascentCount: number;
 	years: number[];
-	apiKeyConfigured: boolean;
+	/** A theCrag API key is remembered in this browser, so Sync needs no prompt. */
+	hasSavedKey: boolean;
 }

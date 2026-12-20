@@ -12,6 +12,9 @@ const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, dev
 // Reduced motion renders every slide's final frame, so shots don't catch mid-animation.
 await page.emulateMedia({ reducedMotion: 'reduce' });
 await page.goto(base);
+// A fresh browser has no logbook: load the invented demo climber.
+await page.waitForSelector('.tiles, .setup');
+if (await page.locator('.setup').count()) await page.getByRole('button', { name: 'Load demo data' }).click();
 await page.waitForSelector('.tiles');
 // Scroll every tile into view so their count-ups fire before the full-page shot.
 for (const tile of await page.locator('.tile').all()) await tile.scrollIntoViewIfNeeded();
@@ -20,7 +23,8 @@ await page.waitForTimeout(300);
 await page.addStyleTag({ content: '.topbar { position: static !important; }' });
 await page.screenshot({ path: `${out}/dashboard.png`, fullPage: true });
 
-const story = await browser.newPage({ viewport: { width: 540, height: 960 }, deviceScaleFactor: 2 });
+// Same browser context, so the story page sees the logbook saved above.
+const story = await page.context().browser().newContext({ viewport: { width: 540, height: 960 }, deviceScaleFactor: 2, storageState: await page.context().storageState({ indexedDB: true }) }).then((c) => c.newPage());
 await story.emulateMedia({ reducedMotion: 'reduce' });
 await story.goto(base);
 await story.getByRole('button', { name: /Play the story/ }).click();

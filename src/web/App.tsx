@@ -1,10 +1,10 @@
-import { useCallback, useEffect, useState } from 'react';
-import type { Status } from '../shared/types.ts';
-import type { YearReview } from '../shared/yearReview.ts';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import type { Logbook } from '../shared/types.ts';
+import { computeYearReview, defaultYear } from '../shared/yearReview.ts';
 import { ChalkDefs } from './components/chalk.tsx';
 import { Dashboard } from './components/Dashboard.tsx';
 import { Setup } from './components/Setup.tsx';
-import { api } from './lib.ts';
+import { loadLogbook, statusOf } from './data/sources.ts';
 
 const yearFromUrl = () => {
 	const y = Number(new URLSearchParams(location.search).get('year'));
@@ -12,26 +12,30 @@ const yearFromUrl = () => {
 };
 
 export function App() {
-	const [status, setStatus] = useState<Status | null>(null);
-	const [review, setReview] = useState<YearReview | null>(null);
+	// undefined while loading, null when this browser has no logbook yet.
+	const [book, setBook] = useState<Logbook | null | undefined>(undefined);
 	const [year, setYear] = useState<number | undefined>(yearFromUrl);
 	const [error, setError] = useState<string | null>(null);
 
 	const load = useCallback(async () => {
 		try {
-			const s = await api.status();
-			setStatus(s);
-			const y = year && s.years.includes(year) ? year : undefined;
-			setReview(s.ascentCount ? await api.year(y) : null);
+			setBook(await loadLogbook());
 			setError(null);
 		} catch (e) {
-			setError(e instanceof Error ? e.message : 'Could not reach the server.');
+			setError(e instanceof Error ? e.message : 'Could not open local storage.');
 		}
-	}, [year]);
+	}, []);
 
 	useEffect(() => {
 		void load();
 	}, [load]);
+
+	const status = useMemo(() => (book === undefined ? null : statusOf(book)), [book]);
+	const review = useMemo(() => {
+		if (!book?.ascents.length || !status) return null;
+		const y = year && status.years.includes(year) ? year : defaultYear(book.ascents);
+		return y == null ? null : computeYearReview(book.ascents, book.profile, y);
+	}, [book, status, year]);
 
 	const pickYear = (y: number) => {
 		const url = new URL(location.href);
@@ -48,7 +52,7 @@ export function App() {
 		return (
 			<>
 				{defs}
-				<Setup status={status} onChanged={load} />
+				<Setup onChanged={load} />
 			</>
 		);
 	return (

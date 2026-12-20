@@ -1,6 +1,6 @@
-import { useRef, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import type { Status } from '../../shared/types.ts';
-import { api } from '../lib.ts';
+import { clearAll, importCsv, loadDemo, savedKey, syncFromTheCrag } from '../data/sources.ts';
 
 /** Sync / import / demo / clear controls, shared by the setup screen and the dashboard. */
 export function useDataActions(onChanged: () => void) {
@@ -18,14 +18,24 @@ export function useDataActions(onChanged: () => void) {
 			setBusy(null);
 		}
 	};
-	return { busy, error, run };
+	return { busy, setBusy, error, run };
 }
 
-export function CsvButton({ onFile, className = 'btn btn--ghost', children }: { onFile: (f: File) => void; className?: string; children: React.ReactNode }) {
+export function CsvButton({
+	onFile,
+	className = 'btn btn--ghost',
+	disabled,
+	children
+}: {
+	onFile: (f: File) => void;
+	className?: string;
+	disabled?: boolean;
+	children: React.ReactNode;
+}) {
 	const input = useRef<HTMLInputElement>(null);
 	return (
 		<>
-			<button className={className} onClick={() => input.current?.click()}>
+			<button className={className} disabled={disabled} onClick={() => input.current?.click()}>
 				{children}
 			</button>
 			<input
@@ -43,35 +53,97 @@ export function CsvButton({ onFile, className = 'btn btn--ghost', children }: { 
 	);
 }
 
+/** Paste a Logbook Read key and sync. The key goes to theCrag through the app's pass-through only. */
+export function KeyForm({ onChanged, compact = false }: { onChanged: () => void; compact?: boolean }) {
+	const { busy, setBusy, error, run } = useDataActions(onChanged);
+	const [key, setKey] = useState('');
+	const [remember, setRemember] = useState(false);
+	const id = useId();
+	const sync = () =>
+		run('Syncing', () => syncFromTheCrag(key.trim(), remember, (done, total) => setBusy(`Syncing ${done} of ${total}`)));
+	return (
+		<form
+			className={`key-form${compact ? ' key-form--compact' : ''}`}
+			onSubmit={(e) => {
+				e.preventDefault();
+				if (key.trim()) void sync();
+			}}
+		>
+			<label htmlFor={`${id}-key`} className="key-form__label">
+				Logbook Read API key
+			</label>
+			<input
+				id={`${id}-key`}
+				className="key-form__input"
+				type="password"
+				autoComplete="off"
+				spellCheck={false}
+				value={key}
+				onChange={(e) => setKey(e.target.value)}
+				placeholder="Paste your key"
+				disabled={!!busy}
+			/>
+			<label className="key-form__remember">
+				<input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} disabled={!!busy} /> Remember on
+				this device
+			</label>
+			<button className={`btn btn--primary${compact ? ' btn--sm' : ''}`} type="submit" disabled={!!busy || !key.trim()}>
+				{busy ? `${busy}…` : 'Sync my logbook'}
+			</button>
+			{error && (
+				<p className="error" role="alert">
+					{error}
+				</p>
+			)}
+		</form>
+	);
+}
+
 export function DataMenu({ status, onChanged }: { status: Status; onChanged: () => void }) {
-	const { busy, error, run } = useDataActions(onChanged);
+	const { busy, setBusy, error, run } = useDataActions(onChanged);
+	const [askKey, setAskKey] = useState(false);
+	const key = status.hasSavedKey ? savedKey() : null;
 	return (
 		<details className="data-menu">
 			<summary className="btn btn--ghost btn--sm">{busy ? `${busy}…` : 'Data'}</summary>
 			<div className="data-menu__panel">
 				<p className="data-menu__status">
 					{status.ascentCount.toLocaleString('en')} ascents from{' '}
-					{status.source === 'api' ? 'theCrag API' : status.source === 'csv' ? 'a CSV export' : 'demo data'}
+					{status.source === 'api' ? 'theCrag API' : status.source === 'csv' ? 'a CSV export' : 'demo data'}, saved in this browser
 				</p>
-				{status.apiKeyConfigured && (
-					<button className="btn btn--light btn--sm" disabled={!!busy} onClick={() => run('Syncing', api.sync)}>
+				{key ? (
+					<button
+						className="btn btn--light btn--sm"
+						disabled={!!busy}
+						onClick={() => run('Syncing', () => syncFromTheCrag(key, true, (d, t) => setBusy(`Syncing ${d} of ${t}`)))}
+					>
 						Sync from theCrag
 					</button>
+				) : askKey ? (
+					<KeyForm onChanged={onChanged} compact />
+				) : (
+					<button className="btn btn--light btn--sm" disabled={!!busy} onClick={() => setAskKey(true)}>
+						Sync with an API key
+					</button>
 				)}
-				<CsvButton className="btn btn--ghost btn--sm" onFile={(f) => run('Importing', () => api.csv(f))}>
+				<CsvButton className="btn btn--ghost btn--sm" disabled={!!busy} onFile={(f) => run('Importing', () => importCsv(f))}>
 					Import CSV export
 				</CsvButton>
-				<button className="btn btn--ghost btn--sm" disabled={!!busy} onClick={() => run('Loading', api.demo)}>
+				<button className="btn btn--ghost btn--sm" disabled={!!busy} onClick={() => run('Loading', loadDemo)}>
 					Load demo data
 				</button>
 				<button
 					className="btn btn--danger btn--sm"
 					disabled={!!busy}
-					onClick={() => confirm('Remove the cached logbook from this computer?') && run('Clearing', api.clear)}
+					onClick={() => confirm('Remove your logbook (and any remembered API key) from this browser?') && run('Clearing', clearAll)}
 				>
 					Clear data
 				</button>
-				{error && <p className="error" role="alert">{error}</p>}
+				{error && (
+					<p className="error" role="alert">
+						{error}
+					</p>
+				)}
 			</div>
 		</details>
 	);

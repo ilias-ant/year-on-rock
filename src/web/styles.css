@@ -268,6 +268,59 @@ button {
 	color: var(--chalk-dim);
 	line-height: 1.45;
 }
+/* Paste-a-key form */
+.key-form {
+	display: grid;
+	gap: 0.6rem;
+	justify-items: start;
+	margin-top: 1rem;
+}
+.key-form__label {
+	font-size: 0.85rem;
+	font-weight: 700;
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+	color: var(--chalk-dim);
+}
+.key-form__input {
+	width: 100%;
+	box-sizing: border-box;
+	padding: 0.6rem 0.75rem;
+	font: inherit;
+	font-size: 1.05rem;
+	color: var(--chalk);
+	background: rgb(0 0 0 / 0.35);
+	border: 2px solid var(--stone-3);
+	border-radius: 4px;
+}
+.key-form__input:focus-visible {
+	outline: 2px solid var(--accent, #f6d77a);
+	outline-offset: 2px;
+}
+.key-form__remember {
+	display: flex;
+	align-items: center;
+	gap: 0.45rem;
+	color: var(--chalk-dim);
+	cursor: pointer;
+}
+.key-form__remember input {
+	width: 1.05rem;
+	height: 1.05rem;
+	accent-color: #f6d77a;
+}
+.key-form .error {
+	margin: 0;
+}
+.key-form--compact {
+	margin: 0;
+	padding: 0.6rem 0;
+	border-block: 1px dashed var(--stone-3);
+}
+.key-form--compact .btn {
+	justify-self: stretch;
+	justify-content: center;
+}
 code {
 	background: var(--stone-3);
 	padding: 0.1em 0.35em;

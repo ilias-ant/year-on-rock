@@ -1,27 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import type { Status } from '../shared/types.ts';
-import type { YearReview } from '../shared/yearReview.ts';
-
-const HEADERS = { 'x-requested-with': 'year-on-rock' };
-
-async function call<T>(path: string, init?: RequestInit): Promise<T> {
-	const res = await fetch(path, { ...init, headers: { ...HEADERS, ...init?.headers } });
-	const body = await res.json().catch(() => ({}));
-	if (!res.ok) throw new Error((body as { error?: string }).error ?? `Request failed (${res.status}).`);
-	return body as T;
-}
-
-export const api = {
-	status: () => call<Status>('/api/status'),
-	year: (year?: number) => call<YearReview>(`/api/year${year ? `?year=${year}` : ''}`),
-	sync: () => call<Status>('/api/sync', { method: 'POST' }),
-	demo: () => call<Status>('/api/demo', { method: 'POST' }),
-	clear: () => call<Status>('/api/data', { method: 'DELETE' }),
-	csv: (file: File) =>
-		file.text().then((text) =>
-			call<Status>('/api/import/csv', { method: 'POST', body: text, headers: { 'content-type': 'text/csv' } })
-		)
-};
 
 export const fmt = (n: number) => Math.round(n).toLocaleString('en');
 

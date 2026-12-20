@@ -15,29 +15,42 @@ It reads your logbook through theCrag's supporter API, or from a CSV export you 
 
 _Screenshots use the built-in demo logbook; every climber, crag and route in it is invented._
 
-## Run it
+## Use it
+
+Open the app and pick a data source:
+
+- **Sync with theCrag**: paste your own [Logbook Read API key](https://www.thecrag.com/en/article/logbookreadapi) (a theCrag supporter feature). The app reads your logbook one page a second, only when you press Sync.
+- **Upload a CSV export**: export your logbook from your theCrag profile and choose the file. It's parsed in your browser and never uploaded.
+- **Demo data**: an invented climber, if you just want to look around.
+
+## Privacy
+
+- Your logbook is kept in **your browser** (IndexedDB), never on the server. *Data → Clear data* removes it, along with any remembered key.
+- Ascent comments and private notes are dropped as each page arrives, before anything is saved.
+- Your API key goes from your browser to the app's one server route, which forwards it to theCrag for that single page and stores nothing. It's remembered on your device only if you tick *Remember on this device*.
+- The server is a stateless pass-through to one fixed theCrag endpoint. It never logs keys, and error messages never echo theCrag's response.
+
+## Run it locally
 
 You need Node 24 or newer.
 
 ```bash
 npm install
-cp .env.example .env      # add THECRAG_API_KEY if you're a supporter
 npm run dev               # http://localhost:5180
 ```
 
 For a production-style run: `npm run build && npm start` (serves on http://127.0.0.1:5180).
 
-Then choose a data source on the first screen:
+## Deploy to Cloudflare
 
-- **Sync with theCrag**: needs a [Logbook Read API key](https://www.thecrag.com/en/article/logbookreadapi) in `.env`. The app fetches your logbook only when you press Sync (one page a second), never on a schedule.
-- **Upload a CSV export**: export your logbook from your theCrag profile and upload the file.
-- **Demo data**: an invented climber, if you just want to look around.
+The app runs on Cloudflare Workers: the built site is served as static assets, and `server/worker.ts` handles `/api/*`. No database, KV or secrets are needed, and a personal deployment should fit comfortably in the free plan.
 
-## Privacy
+```bash
+npx wrangler login        # once
+npm run deploy            # build + wrangler deploy
+```
 
-- Your logbook is cached in `data/logbook.json` on your machine (gitignored). Ascent comments and private notes are never read or stored.
-- The API key stays on the server and is never sent to the browser or written to logs.
-- The server listens on `127.0.0.1` by default. It has no login, so keep it local unless you put your own auth in front.
+`npm run preview:cf` runs the same Worker locally on http://localhost:8787. Configuration lives in `wrangler.jsonc`, and security headers (CSP and friends) in `public/_headers`.
 
 ## How it works
 
@@ -47,7 +60,9 @@ Then choose a data source on the first screen:
 | `src/shared/grades.ts` | Grade → theCrag's universal difficulty score (French, Font, YDS, V, Ewbank), so grades compare across systems |
 | `src/shared/yearReview.ts` | The year-in-review engine: pure function, ascents in, `YearReview` out |
 | `src/web/slides.tsx` | Every story slide, as a 9:16 poster sized in container units |
-| `server/` | Small Hono server: sync, CSV import, demo, `GET /api/year?year=` |
+| `src/shared/csv.ts` | theCrag CSV export → ascents, in the browser |
+| `src/web/data/` | Browser storage (IndexedDB) and the sync / CSV / demo sources |
+| `server/` | One Hono route, `GET /api/thecrag/ascents?page=`: a stateless pass-through to theCrag, run by Node locally or by Cloudflare Workers |
 
 The slides are sized in container query units, so the same component renders as a dashboard tile, a full-screen story, and a 1080×1920 image. That is deliberate: they are the storyboard for the planned **video** version, which can render the same React components frame by frame (for example with Remotion).
 

@@ -1,0 +1,15 @@
+// Cloudflare Workers deployment: the built app as static assets, plus the stateless theCrag
+// pass-through at /api/*. Nothing is stored server-side; logbooks live in each visitor's browser.
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "year-on-rock",
+	"main": "server/worker.ts",
+	"compatibility_date": "2026-12-01",
+	"assets": {
+		"directory": "./dist",
+		"not_found_handling": "single-page-application",
+		"run_worker_first": ["/api/*"]
+	},
+	// Keep request logs off: the API key travels in a header on every sync request.
+	"observability": { "enabled": false }
+}

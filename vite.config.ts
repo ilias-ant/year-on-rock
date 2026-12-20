@@ -7,5 +7,5 @@ export default defineConfig({
 		port: 5180,
 		proxy: { '/api': 'http://127.0.0.1:5181' }
 	},
-	test: { include: ['src/**/*.test.ts'] }
+	test: { include: ['src/**/*.test.ts', 'server/**/*.test.ts'] }
 });
