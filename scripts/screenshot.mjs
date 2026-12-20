@@ -16,12 +16,14 @@ await page.waitForSelector('.tiles');
 // Scroll every tile into view so their count-ups fire before the full-page shot.
 for (const tile of await page.locator('.tile').all()) await tile.scrollIntoViewIfNeeded();
 await page.waitForTimeout(300);
+// A sticky bar would be stamped mid-page in a full-page capture.
+await page.addStyleTag({ content: '.topbar { position: static !important; }' });
 await page.screenshot({ path: `${out}/dashboard.png`, fullPage: true });
 
 const story = await browser.newPage({ viewport: { width: 540, height: 960 }, deviceScaleFactor: 2 });
 await story.emulateMedia({ reducedMotion: 'reduce' });
 await story.goto(base);
-await story.getByRole('button', { name: /Play your story/ }).click();
+await story.getByRole('button', { name: /Play the story/ }).click();
 const count = await story.locator('.story__bar').count();
 await story.keyboard.press('Space'); // pause autoplay
 for (let i = 0; i < count; i++) {

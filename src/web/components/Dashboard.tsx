@@ -3,6 +3,7 @@ import type { Status } from '../../shared/types.ts';
 import type { Wrapped } from '../../shared/wrapped.ts';
 import { fmt, useInView } from '../lib.ts';
 import { buildSlides, type SlideDef } from '../slides.tsx';
+import { RockFace, Tape } from './chalk.tsx';
 import { DataMenu } from './DataMenu.tsx';
 import { SlideFrame, saveSlideImage } from './SlideFrame.tsx';
 import { Story } from './Story.tsx';
@@ -13,7 +14,9 @@ function Tile({ slide, index, onOpen }: { slide: SlideDef; index: number; onOpen
 		<button ref={ref} className="tile" onClick={() => onOpen(index)} aria-label={`Open ${slide.label} in story mode`}>
 			<SlideFrame slide={slide} active={seen} />
 			<span className="tile__label">
-				<span>{String(index + 1).padStart(2, '0')}</span> {slide.label}
+				<Tape tilt={index % 2 ? 1.5 : -1.5}>
+					{String(index + 1).padStart(2, '0')} · {slide.label}
+				</Tape>
 			</span>
 		</button>
 	);
@@ -38,10 +41,12 @@ export function Dashboard({
 
 	return (
 		<div className="page">
+			<div className="page-rock" aria-hidden="true">
+				<RockFace rock="basalt" />
+			</div>
 			<header className="topbar">
 				<a className="brand" href="/">
-					<img src="/favicon.svg" alt="" width={28} height={28} />
-					<span>Climbing <b>Wrapped</b></span>
+					<Tape tilt={-2}>Climbing Wrapped</Tape>
 				</a>
 				<nav className="years" aria-label="Year">
 					{status.years.slice(0, 6).map((y) => (
@@ -55,17 +60,15 @@ export function Dashboard({
 
 			<section className="hero">
 				<div className="hero__copy">
-					<p className="kicker">{name ? `${name}'s` : 'Your'} year on rock</p>
-					<h1 className="hero__title">
-						{w.year}, <span className="accent">wrapped.</span>
-					</h1>
+					<p className="hand hero__hand">{name ? `${name}, this was your` : 'This was your'}</p>
+					<h1 className="chalk-text hero__title">{w.year}</h1>
 					<p className="hero__lede">
-						{fmt(w.totals.days)} days, {fmt(w.totals.ascents)} logs and {fmt(w.totals.metres)} vertical metres. You are{' '}
-						<b>{w.personality.title}</b>.
+						{fmt(w.totals.days)} days on rock, {fmt(w.totals.ascents)} logs and {fmt(w.totals.metres)} metres of climbing.
+						Verdict: <b>{w.personality.title}</b>.
 					</p>
 					<div className="hero__actions">
 						<button className="btn btn--primary" onClick={() => setOpen(0)}>
-							▶ Play your story
+							▶ Play the story
 						</button>
 						<button className="btn btn--ghost" onClick={() => saveSlideImage(summaryRef.current, fileName)}>
 							Save summary card
@@ -85,7 +88,7 @@ export function Dashboard({
 			</section>
 
 			<section aria-label="Your highlights">
-				<h2 className="section-title">Every highlight</h2>
+				<h2 className="chalk-text section-title">The whole tick list</h2>
 				<div className="tiles">
 					{slides.slice(0, -1).map((s, i) => (
 						<Tile key={`${w.year}-${s.id}`} slide={s} index={i} onOpen={setOpen} />

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { Status } from '../shared/types.ts';
 import type { Wrapped } from '../shared/wrapped.ts';
+import { ChalkDefs } from './components/chalk.tsx';
 import { Dashboard } from './components/Dashboard.tsx';
 import { Setup } from './components/Setup.tsx';
 import { api } from './lib.ts';
@@ -39,8 +40,21 @@ export function App() {
 		setYear(y);
 	};
 
+	// Page-level chalk filters, for chalk text outside the slides.
+	const defs = <ChalkDefs />;
 	if (error) return <p className="error error--page">{error}</p>;
 	if (!status) return <div className="loading" aria-label="Loading" />;
-	if (!wrapped) return <Setup status={status} onChanged={load} />;
-	return <Dashboard w={wrapped} status={status} onYear={pickYear} onChanged={load} />;
+	if (!wrapped)
+		return (
+			<>
+				{defs}
+				<Setup status={status} onChanged={load} />
+			</>
+		);
+	return (
+		<>
+			{defs}
+			<Dashboard w={wrapped} status={status} onYear={pickYear} onChanged={load} />
+		</>
+	);
 }

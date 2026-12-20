@@ -43,7 +43,7 @@ export function YearCalendar({ year, calendar }: { year: number; calendar: Wrapp
 								return (
 									<span
 										key={iso}
-										className={hit ? 'year-cal__day is-on pop' : 'year-cal__day'}
+										className={hit ? `year-cal__day is-on pop${hit.sends ? ' has-send' : ''}` : 'year-cal__day'}
 										style={hit ? { ...delay(m, 0.08, 0.2), opacity: 0.55 + 0.45 * (hit.ascents / max) } : undefined}
 										title={hit ? `${day(iso)}: ${hit.ascents} logged` : undefined}
 									/>
@@ -88,7 +88,8 @@ export function Donut({ segments }: { segments: { label: string; value: number; 
 	);
 }
 
-export const BAND_COLORS = ['#7ee081', '#3bd1ff', '#ffe14d', '#ff6b1a', '#ff3d6e'];
+/** Band colours as gym-tape colours: green, blue, yellow, orange, pink. */
+export const BAND_COLORS = ['#a9d98a', '#8cc8ea', '#f3d36b', '#f2a066', '#ef93ba'];
 
 export function Pyramid({ rows, limit = 8 }: { rows: Wrapped['pyramid'][number]['rows']; limit?: number }) {
 	const shown = rows.slice(0, limit);

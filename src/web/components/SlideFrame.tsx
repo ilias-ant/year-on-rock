@@ -1,9 +1,17 @@
 import { toPng } from 'html-to-image';
-import type { SlideDef } from '../slides.tsx';
+import type { CSSProperties } from 'react';
+import { CHALK, type SlideDef } from '../slides.tsx';
+import { ChalkDefs, RockFace } from './chalk.tsx';
 
 export function SlideFrame({ slide, active }: { slide: SlideDef; active: boolean }) {
 	return (
-		<div className={`slide theme-${slide.theme}${active ? ' play' : ''}`} data-slide={slide.id}>
+		<div
+			className={`slide rock-${slide.rock}${active ? ' play' : ''}`}
+			data-slide={slide.id}
+			style={{ '--accent': CHALK[slide.chalk] } as CSSProperties}
+		>
+			<RockFace rock={slide.rock} />
+			<ChalkDefs />
 			<div className="slide__inner">{slide.render(active)}</div>
 		</div>
 	);

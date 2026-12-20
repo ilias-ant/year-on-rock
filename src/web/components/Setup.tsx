@@ -1,32 +1,31 @@
 import type { Status } from '../../shared/types.ts';
 import { api } from '../lib.ts';
+import { Handprint, RockFace, Tape } from './chalk.tsx';
 import { CsvButton, useDataActions } from './DataMenu.tsx';
 
 export function Setup({ status, onChanged }: { status: Status; onChanged: () => void }) {
 	const { busy, error, run } = useDataActions(onChanged);
 	return (
 		<main className="setup">
-			<div className="setup__shapes" aria-hidden="true">
-				<span />
-				<span />
-				<span />
+			<div className="page-rock" aria-hidden="true">
+				<RockFace rock="basalt" />
 			</div>
-			<p className="kicker">Climbing Wrapped</p>
-			<h1 className="setup__title">
-				Your year on rock,
+			<Handprint />
+			<Tape tilt={-3}>Climbing Wrapped</Tape>
+			<h1 className="chalk-text setup__title">
+				Your year
 				<br />
-				<span className="accent">wrapped.</span>
+				<span className="accent">on rock.</span>
 			</h1>
 			<p className="setup__lede">
-				Bring your theCrag logbook. We'll turn it into your days out, hardest sends, project of the year and climbing
-				personality.
+				Bring your theCrag logbook. We'll chalk up your days out, hardest sends, project of the year and climbing personality.
 			</p>
 			<div className="setup__options">
 				<div className="option">
 					<h2>Sync with theCrag</h2>
 					{status.apiKeyConfigured ? (
 						<>
-							<p>Your supporter API key is set. We'll read your logbook once and cache it on this computer.</p>
+							<p>Your supporter API key is set. We'll read your logbook once and keep a copy on this computer.</p>
 							<button className="btn btn--primary" disabled={!!busy} onClick={() => run('Syncing', api.sync)}>
 								{busy === 'Syncing' ? 'Syncing…' : 'Sync my logbook'}
 							</button>
