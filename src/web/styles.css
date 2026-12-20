@@ -227,11 +227,16 @@ button {
 }
 .setup__kit {
 	position: absolute;
-	width: min(30vw, 22rem);
-	right: 6vw;
+	width: min(36vw, 30rem);
+	right: 3vw;
 	top: 7vh;
-	transform: rotate(7deg);
 	pointer-events: none;
+}
+@media (max-width: 600px) {
+	.setup__kit {
+		width: 34vw;
+		right: 2vw;
+	}
 }
 .setup__title {
 	font-size: clamp(3rem, 11vw, 8.5rem);
@@ -883,48 +888,6 @@ code {
 	stroke-width: 1.4;
 	stroke-linecap: round;
 	filter: url(#chalk-soft);
-}
-/* Chalk bag: chalk line drawing on stone. */
-.chalk-bag__lines {
-	fill: none;
-	stroke: var(--chalk);
-	stroke-width: 3;
-	stroke-linecap: round;
-	stroke-linejoin: round;
-	opacity: 0.7;
-	filter: url(#chalk-soft);
-}
-.chalk-bag__lines .chalk-bag__fill {
-	fill: var(--stone);
-}
-.chalk-bag__band {
-	fill: var(--accent);
-	stroke: none;
-	opacity: 0.75;
-}
-.chalk-bag__mouth {
-	fill: #0d0e10;
-}
-.chalk-bag__chalk {
-	fill: var(--chalk);
-	stroke: none;
-	opacity: 0.85;
-}
-.chalk-bag__fleece,
-.chalk-bag__stitch,
-.chalk-bag__bristles {
-	stroke-width: 2;
-}
-.chalk-bag__stitch {
-	stroke-dasharray: 5 6;
-}
-.chalk-bag__bristles {
-	stroke: var(--accent);
-}
-.chalk-bag__dust {
-	fill: var(--chalk);
-	opacity: 0.22;
-	filter: url(#chalk-print);
 }
 .deco {
 	position: absolute;
