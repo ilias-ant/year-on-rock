@@ -21,7 +21,7 @@ export function splitName(name: string): [string, string | null] {
 export const noun = (n: number, one: string, many = `${one}s`) => (n === 1 ? one : many);
 export const plural = (n: number, one: string, many = `${one}s`) => `${fmt(n)} ${noun(n, one, many)}`;
 
-const reducedMotion = () =>
+export const reducedMotion = () =>
 	typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 /** Animate 0 → target once `active` turns true. */

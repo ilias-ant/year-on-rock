@@ -584,6 +584,65 @@ code {
 	content: '— ';
 	color: var(--accent);
 }
+.highlights {
+	/* Clears the sticky top bar, which wraps to two rows on phones. */
+	scroll-margin-top: 4.5rem;
+	outline: none;
+}
+/* Points below the fold until the first scroll. */
+.nudge {
+	position: fixed;
+	z-index: 5;
+	left: 0;
+	right: 0;
+	bottom: calc(1.1rem + env(safe-area-inset-bottom));
+	display: grid;
+	justify-items: center;
+	pointer-events: none;
+	filter: drop-shadow(0 0.5rem 1rem rgb(0 0 0 / 0.6));
+	animation: nudge-in 0.5s 1.2s ease-out backwards;
+	transition:
+		opacity 0.3s ease,
+		visibility 0.3s;
+}
+.nudge.is-done {
+	opacity: 0;
+	visibility: hidden;
+}
+.nudge__btn {
+	pointer-events: auto;
+	font-size: 1.1rem;
+}
+.nudge.is-done .nudge__btn {
+	pointer-events: none;
+}
+.nudge__arrow {
+	width: 0.95em;
+	height: 1.1em;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 3.4;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	animation: nudge-bob 1.5s ease-in-out infinite;
+}
+@keyframes nudge-in {
+	from {
+		opacity: 0;
+		transform: translateY(1rem);
+	}
+}
+@keyframes nudge-bob {
+	50% {
+		transform: translateY(0.22em);
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.nudge,
+	.nudge__arrow {
+		animation: none;
+	}
+}
 .section-title {
 	font-size: 2rem;
 	margin: 1rem 0 1.25rem;
@@ -638,6 +697,9 @@ code {
 	}
 	.topbar {
 		flex-wrap: wrap;
+	}
+	.highlights {
+		scroll-margin-top: 8.25rem;
 	}
 	.years {
 		order: 3;

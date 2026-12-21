@@ -5,6 +5,7 @@ import { fmt, plural, useInView } from '../lib.ts';
 import { buildSlides, type SlideDef } from '../slides.tsx';
 import { RockFace, Tape } from './chalk.tsx';
 import { DataMenu } from './DataMenu.tsx';
+import { ScrollNudge } from './ScrollNudge.tsx';
 import { SlideFrame, saveSlideImage } from './SlideFrame.tsx';
 import { Story } from './Story.tsx';
 
@@ -36,6 +37,7 @@ export function Dashboard({
 	const slides = useMemo(() => buildSlides(w), [w]);
 	const [open, setOpen] = useState<number | null>(null);
 	const summaryRef = useRef<HTMLDivElement>(null);
+	const tilesRef = useRef<HTMLElement>(null);
 	const name = w.climber?.name?.split(/\s+/)[0];
 	const fileName = `year-on-rock-${w.year}.png`;
 
@@ -87,7 +89,7 @@ export function Dashboard({
 				</div>
 			</section>
 
-			<section aria-label="Your highlights">
+			<section className="highlights" aria-label="Your highlights" ref={tilesRef} tabIndex={-1}>
 				<h2 className="chalk-text section-title">The whole tick list</h2>
 				<div className="tiles">
 					{slides.slice(0, -1).map((s, i) => (
@@ -101,6 +103,9 @@ export function Dashboard({
 				{status.syncedAt && <> · updated {new Date(status.syncedAt).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}</>}
 				{status.source === 'demo' && <> · demo data</>}
 			</footer>
+
+			{/* Keyed so a fresh sync or import brings the nudge back. */}
+			<ScrollNudge key={status.syncedAt} target={tilesRef} count={slides.length - 1} />
 
 			{open != null && <Story slides={slides} start={open} onClose={() => setOpen(null)} fileName={fileName} />}
 		</div>

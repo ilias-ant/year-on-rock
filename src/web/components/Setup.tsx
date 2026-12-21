@@ -1,3 +1,4 @@
+import { useLayoutEffect } from 'react';
 import { importCsv, loadDemo } from '../data/sources.ts';
 import { RockFace, Tape } from './chalk.tsx';
 import { RopeAndBrush } from './Gear.tsx';
@@ -5,6 +6,8 @@ import { CsvButton, KeyForm, useDataActions } from './DataMenu.tsx';
 
 export function Setup({ onChanged }: { onChanged: () => void }) {
 	const { busy, error, run } = useDataActions(onChanged);
+	// On phones the cards sit below the fold; without this the dashboard would open already scrolled down.
+	useLayoutEffect(() => () => window.scrollTo(0, 0), []);
 	return (
 		<main className="setup">
 			<div className="page-rock" aria-hidden="true">
