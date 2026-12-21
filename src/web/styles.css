@@ -282,11 +282,10 @@ button {
 	text-transform: uppercase;
 }
 .setup__slogan {
+	text-wrap: balance;
 	margin: 0 0 clamp(0.5rem, 1.6vh, 1rem);
 	font-size: clamp(1.4rem, min(3.4vw, 4.4vh), 2.6rem);
 	line-height: 1.1;
-	transform: rotate(-1.5deg);
-	transform-origin: left center;
 }
 .setup__facts {
 	display: flex;
@@ -307,6 +306,7 @@ button {
 	color: var(--accent);
 }
 .setup__lede {
+	text-wrap: balance;
 	max-width: 34rem;
 	margin: 0;
 	font-size: clamp(1.05rem, 2.3vh, 1.3rem);
