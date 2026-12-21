@@ -526,6 +526,13 @@ code {
 	align-items: start;
 	padding: clamp(1.5rem, 5vw, 4rem) 0;
 }
+/* Fill the window below the top bar (4.8rem), so the next heading is never sliced by the fold.
+   Taller windows have room for the heading and the first cards anyway. */
+@media (max-height: 1150px) {
+	.hero {
+		min-height: calc(100svh - 4.8rem);
+	}
+}
 .hero__hand {
 	font-size: clamp(1.8rem, 3vw, 2.6rem);
 	line-height: 1.15;

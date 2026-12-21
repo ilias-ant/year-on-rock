@@ -12,7 +12,7 @@ export function ScrollNudge({ target, count }: { target: RefObject<HTMLElement |
 		if (done) return;
 		const check = () => {
 			const top = target.current?.getBoundingClientRect().top ?? 0;
-			if (window.scrollY > 40 || top < window.innerHeight * 0.7) setDone(true);
+			if (window.scrollY > 40 || top < window.innerHeight * 0.9) setDone(true);
 		};
 		check();
 		window.addEventListener('scroll', check, { passive: true });
