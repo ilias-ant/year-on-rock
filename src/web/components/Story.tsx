@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { SlideDef } from '../slides.tsx';
+import { ShareButton } from './ShareButton.tsx';
 import { SlideFrame, saveSlideImage } from './SlideFrame.tsx';
 
 const DURATION = 7000;
@@ -95,6 +96,7 @@ export function Story({ slides, start, onClose, fileName }: { slides: SlideDef[]
 					<span className="story__label">{slide.label}</span>
 					{last ? (
 						<>
+							<ShareButton frame={frameRef} fileName={fileName} className="btn btn--light btn--sm" />
 							<button className="btn btn--light btn--sm" onClick={() => saveSlideImage(frameRef.current, fileName)}>
 								Save image
 							</button>

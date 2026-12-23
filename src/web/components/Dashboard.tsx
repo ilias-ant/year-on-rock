@@ -5,6 +5,7 @@ import { fmt, plural, useInView } from '../lib.ts';
 import { buildSlides, type SlideDef } from '../slides.tsx';
 import { RockFace, Tape } from './chalk.tsx';
 import { DataMenu } from './DataMenu.tsx';
+import { ShareButton } from './ShareButton.tsx';
 import { ScrollNudge } from './ScrollNudge.tsx';
 import { SlideFrame, saveSlideImage } from './SlideFrame.tsx';
 import { Story } from './Story.tsx';
@@ -75,6 +76,7 @@ export function Dashboard({
 						<button className="btn btn--ghost" onClick={() => saveSlideImage(summaryRef.current, fileName)}>
 							Save summary card
 						</button>
+						<ShareButton frame={summaryRef} fileName={fileName} className="btn btn--ghost" watch={slides} />
 					</div>
 					{w.facts.length > 0 && (
 						<ul className="facts">
