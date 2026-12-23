@@ -195,6 +195,15 @@ describe('computeYearReview', () => {
 		expect(w.farthest?.km).toBeGreaterThan(1500);
 	});
 
+	it('describes a globetrotter without trips when crags have no coordinates', () => {
+		const all = ['Atlantis', 'Hesperia', 'Lemuria', 'Thule'].map((country, i) =>
+			ascent({ date: `2026-0${i + 1}-10`, country, crag: { id: `c${i}`, name: `Crag ${i}`, url: null, lat: null, lon: null } }, { id: `r${i}` })
+		);
+		const w = computeYearReview(all, null, 2026);
+		expect(w.trips).toEqual([]);
+		expect(w.personality).toMatchObject({ title: 'The Globetrotter', evidence: '4 countries in one year.' });
+	});
+
 	it('counts week streaks across a year boundary of weeks and the longest break', () => {
 		const w = computeYearReview(
 			['2026-01-05', '2026-01-12', '2026-01-19', '2026-03-01'].map((date) => ascent({ date })),

@@ -68,8 +68,18 @@ function GradeTape({ climb, tilt = -3, big = false }: { climb: ClimbRef; tilt?: 
 /** Shrink display text so its longest word fits the slide (Anton is condensed, so it's generous). */
 function fit(text: string, max: number, width = 84, charWidth = 0.5): CSSProperties {
 	const words = splitName(text)[0].split(/\s+/);
-	const longest = Math.max(...words.map((w) => w.length), 1);
+	const longest = Math.max(...words.map(glyphs), 1);
 	return { fontSize: `${Math.min(max, width / (longest * charWidth))}cqw` };
+}
+
+/**
+ * A word's width in average glyphs. M and W run about half as wide again, and other letters
+ * slightly over the average, so a name like KALYMNOS or ΒΑΡΑΣΟΒΑ shrinks rather than breaking mid-word.
+ */
+function glyphs(word: string): number {
+	let n = 0;
+	for (const ch of word) n += /[MWmw]/.test(ch) ? 1.45 : /[Iil1.,:;'’!|]/.test(ch) ? 0.5 : 1.05;
+	return n;
 }
 
 /** Size a marker-tape label so it stays on one line across the slide (Permanent Marker is wide). */

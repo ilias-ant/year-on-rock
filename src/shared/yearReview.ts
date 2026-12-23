@@ -307,7 +307,10 @@ function choosePersonality(w: Omit<YearReview, 'personality' | 'facts'>): Person
 			id: 'globetrotter',
 			title: 'The Globetrotter',
 			tagline: 'Have chalk bag, will travel.',
-			evidence: `${t.countries} countries and ${w.trips.length} trip${w.trips.length === 1 ? '' : 's'} away from home rock.`,
+			// CSV exports carry no coordinates, so trips can be zero even for a well-travelled climber.
+			evidence: w.trips.length
+				? `${t.countries === 1 ? '1 country' : `${t.countries} countries`} and ${count(w.trips.length, 'trip')} away from home rock.`
+				: `${t.countries} countries in one year.`,
 			strength: t.countries >= 3 || w.trips.length >= 3 ? 0.5 + 0.1 * Math.max(t.countries, w.trips.length) : 0
 		},
 		{
