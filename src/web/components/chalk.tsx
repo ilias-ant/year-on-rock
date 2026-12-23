@@ -5,7 +5,7 @@
  * Everything is SVG drawn in a fixed viewBox, so it scales with the slide and looks the same
  * as a tile, full screen, or an exported 1080×1920 frame.
  */
-import type { CSSProperties, ReactNode } from 'react';
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 
 export type Rock = 'limestone' | 'tufa' | 'sandstone' | 'granite' | 'basalt' | 'gritstone';
 
@@ -58,36 +58,88 @@ export function ChalkDefs() {
 	);
 }
 
+/** The rock face as standalone SVG: noise lit from the top left, a chalk haze, and crystals for some rocks. */
+function rockSvg(rock: Rock): string {
+	const r = ROCKS[rock];
+	const speckle = r.speckle
+		? `<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="1" seed="5" result="grit"/>
+			<feColorMatrix in="grit" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 9 -6" result="specks"/>
+			<feFlood flood-color="${r.speckle}" result="speckColor"/>
+			<feComposite in="speckColor" in2="specks" operator="in" result="speckLayer"/>
+			<feComposite in="speckLayer" in2="hazed" operator="over"/>`
+		: '';
+	return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 450 800" width="450" height="800">
+		<filter id="f" x="0" y="0" width="100%" height="100%">
+			<feTurbulence type="fractalNoise" baseFrequency="${r.freq}" numOctaves="5" seed="${rock.length * 7}" result="noise"/>
+			<feDiffuseLighting in="noise" lighting-color="#fff" surfaceScale="${r.relief}" result="light"><feDistantLight azimuth="225" elevation="50"/></feDiffuseLighting>
+			<feFlood flood-color="${r.color}" result="base"/>
+			<feBlend in="light" in2="base" mode="multiply" result="lit"/>
+			<feTurbulence type="fractalNoise" baseFrequency="0.006" numOctaves="3" seed="${rock.length * 3}" result="haze"/>
+			<feColorMatrix in="haze" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.9 -0.58" result="chalkHaze"/>
+			<feComposite in="chalkHaze" in2="lit" operator="over" result="hazed"/>
+			${speckle}
+		</filter>
+		<rect width="450" height="800" filter="url(#f)"/>
+	</svg>`;
+}
+
+const svgUrl = (rock: Rock) => `data:image/svg+xml,${encodeURIComponent(rockSvg(rock))}`;
+
+/*
+ * The noise filters are costly to draw, and phones redrew them on every animation frame.
+ * So each rock is drawn once into a plain bitmap, one at a time while the browser is idle,
+ * and reused everywhere. Until it's ready (or if a browser refuses), the SVG itself is shown.
+ */
+const bitmaps = new Map<Rock, string>();
+const pending = new Map<Rock, Promise<string | null>>();
+let queue: Promise<unknown> = Promise.resolve();
+
+const idle = () =>
+	new Promise<void>((done) =>
+		'requestIdleCallback' in window ? requestIdleCallback(() => done(), { timeout: 1500 }) : setTimeout(done, 50)
+	);
+
+function rockBitmap(rock: Rock): Promise<string | null> {
+	let job = pending.get(rock);
+	if (!job) {
+		job = queue
+			.then(async () => {
+				await idle();
+				const img = new Image();
+				img.src = svgUrl(rock);
+				await img.decode();
+				// 900×1600 keeps the grain sharp on phones and in the 1080×1920 export.
+				const canvas = Object.assign(document.createElement('canvas'), { width: 900, height: 1600 });
+				canvas.getContext('2d')!.drawImage(img, 0, 0, 900, 1600);
+				const blob = await new Promise<Blob | null>((ok) => canvas.toBlob(ok, 'image/png'));
+				if (!blob) return null;
+				const url = URL.createObjectURL(blob);
+				bitmaps.set(rock, url);
+				return url;
+			})
+			.catch(() => null);
+		queue = job;
+		pending.set(rock, job);
+	}
+	return job;
+}
+
 /** A full-bleed rock face, lit from the top left. */
 export function RockFace({ rock }: { rock: Rock }) {
-	const r = ROCKS[rock];
-	const id = `rock-${rock}`;
-	return (
-		<svg className="rock" viewBox="0 0 450 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-			<filter id={id} x="0" y="0" width="100%" height="100%">
-				<feTurbulence type="fractalNoise" baseFrequency={r.freq} numOctaves="5" seed={rock.length * 7} result="noise" />
-				<feDiffuseLighting in="noise" lightingColor="#fff" surfaceScale={r.relief} result="light">
-					<feDistantLight azimuth="225" elevation="50" />
-				</feDiffuseLighting>
-				<feFlood floodColor={r.color} result="base" />
-				<feBlend in="light" in2="base" mode="multiply" result="lit" />
-				{/* Chalk residue: faint white haze where hands have been. */}
-				<feTurbulence type="fractalNoise" baseFrequency="0.006" numOctaves="3" seed={rock.length * 3} result="haze" />
-				<feColorMatrix in="haze" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.9 -0.58" result="chalkHaze" />
-				<feComposite in="chalkHaze" in2="lit" operator="over" result="hazed" />
-				{r.speckle ? (
-					<>
-						<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="1" seed="5" result="grit" />
-						<feColorMatrix in="grit" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 9 -6" result="specks" />
-						<feFlood floodColor={r.speckle} result="speckColor" />
-						<feComposite in="speckColor" in2="specks" operator="in" result="speckLayer" />
-						<feComposite in="speckLayer" in2="hazed" operator="over" />
-					</>
-				) : null}
-			</filter>
-			<rect width="450" height="800" filter={`url(#${id})`} />
-		</svg>
-	);
+	const [src, setSrc] = useState(() => bitmaps.get(rock) ?? svgUrl(rock));
+	useEffect(() => {
+		let live = true;
+		const ready = bitmaps.get(rock);
+		if (ready) setSrc(ready);
+		else {
+			setSrc(svgUrl(rock));
+			void rockBitmap(rock).then((url) => live && url && setSrc(url));
+		}
+		return () => {
+			live = false;
+		};
+	}, [rock]);
+	return <img className="rock" src={src} alt="" aria-hidden="true" decoding="async" draggable={false} />;
 }
 
 function rng(seed: number) {

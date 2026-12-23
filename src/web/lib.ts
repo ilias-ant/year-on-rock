@@ -25,7 +25,7 @@ export const reducedMotion = () =>
 	typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 /** Animate 0 → target once `active` turns true. */
-export function useCountUp(target: number, active: boolean, ms = 1400): number {
+export function useCountUp(target: number, active: boolean, ms = 1050): number {
 	const [value, setValue] = useState(active && reducedMotion() ? target : 0);
 	useEffect(() => {
 		if (!active) return;

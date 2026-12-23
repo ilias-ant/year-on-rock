@@ -212,10 +212,13 @@ button {
 	inset: 0;
 	z-index: -1;
 	opacity: 0.55;
+	will-change: transform;
 }
 .page-rock .rock {
 	width: 100%;
 	height: 100%;
+	object-fit: cover;
+	display: block;
 }
 
 /* ───────────── Setup ───────────── */
@@ -829,7 +832,10 @@ code {
 	inset: 0;
 	width: 100%;
 	height: 100%;
+	object-fit: cover;
+	display: block;
 	z-index: -2;
+	will-change: transform;
 }
 /* A soft vignette, like the light falling off at the edge of a boulder. */
 .slide::after {
@@ -1490,6 +1496,10 @@ code {
 
 /* ───────────── Motion ─────────────
    Nothing moves until the slide is `.play` (story: on show; tiles: when scrolled into view). */
+/* Scales every entrance: durations and the per-element delays. */
+.slide {
+	--pace: 0.75;
+}
 .slide .rise,
 .slide .pop,
 .slide .stamp-in {
@@ -1508,28 +1518,28 @@ code {
 	stroke-dashoffset: 1;
 }
 .play .rise {
-	animation: rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) var(--d, 0s) both;
+	animation: rise calc(0.7s * var(--pace)) cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--d, 0s) * var(--pace)) both;
 }
 .play .pop {
-	animation: pop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) var(--d, 0s) both;
+	animation: pop calc(0.45s * var(--pace)) cubic-bezier(0.3, 1.6, 0.5, 1) calc(var(--d, 0s) * var(--pace)) both;
 }
 .play .grow-y {
-	animation: grow-y 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) var(--d, 0s) both;
+	animation: grow-y calc(0.9s * var(--pace)) cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--d, 0s) * var(--pace)) both;
 }
 .play .grow-x {
-	animation: grow-x 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) var(--d, 0s) both;
+	animation: grow-x calc(0.9s * var(--pace)) cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--d, 0s) * var(--pace)) both;
 }
 .play .draw {
-	animation: draw 0.5s ease-out var(--d, 0s) both;
+	animation: draw calc(0.5s * var(--pace)) ease-out calc(var(--d, 0s) * var(--pace)) both;
 }
 .play .stamp-in {
-	animation: slap 0.45s cubic-bezier(0.3, 1.7, 0.5, 1) var(--d, 0s) both;
+	animation: slap calc(0.45s * var(--pace)) cubic-bezier(0.3, 1.7, 0.5, 1) calc(var(--d, 0s) * var(--pace)) both;
 }
 .slide .donut__seg {
 	stroke-dasharray: 0 999;
 }
 .play .donut__seg {
-	animation: donut 1s cubic-bezier(0.2, 0.8, 0.2, 1) var(--d, 0s) both;
+	animation: donut calc(1s * var(--pace)) cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--d, 0s) * var(--pace)) both;
 }
 @keyframes rise {
 	from {

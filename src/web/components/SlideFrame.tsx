@@ -26,7 +26,7 @@ export async function slideBlob(container: HTMLElement | null): Promise<Blob | n
 	if (!node) return null;
 	node.classList.add('is-capturing');
 	try {
-		return await toBlob(node, { canvasWidth: 1080, canvasHeight: 1920, pixelRatio: 1, cacheBust: true });
+		return await toBlob(node, { canvasWidth: 1080, canvasHeight: 1920, pixelRatio: 1 });
 	} catch {
 		return null;
 	} finally {
