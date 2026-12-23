@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from 'react';
+import { useId, type CSSProperties, type ReactNode } from 'react';
 import { BANDS } from '../shared/grades.ts';
 import type { ClimbRef, YearReview } from '../shared/yearReview.ts';
 import { MONTHS } from '../shared/yearReview.ts';
@@ -103,6 +103,52 @@ function tickHeadline(w: YearReview): [string, string] {
 	return [`${fmt(top.count)} ${top.label.toLowerCase()}s.`, 'Your tick of choice.'];
 }
 
+/** El Capitan as seen from Tunnel View: a long shoulder rising from the left, then the Nose, a sheer prow down to the valley. */
+const EL_CAP = 'M0 90 C4 82 8 72 12 62 C16 50 21 38 29 28 C37 19 49 13 63 10 C77 8 89 7 97 7 C100 7 101 8 101 11 C101 32 100 52 103 70 C104 78 106 84 107 90 Z';
+/** Long vertical streaks of the granite face. */
+const STREAKS = 'M96 12 C95 36 95 60 97 86 M83 11 C82 38 81 62 79 86 M68 12 C68 40 66 62 64 86 M52 15 C51 42 49 64 46 86 M37 24 C36 46 34 68 31 86 M23 40 C22 56 20 72 18 86';
+/** A strip of pines along the valley floor, for scale. */
+const PINES = Array.from({ length: 14 }, (_, i) => {
+	const x = 3 + i * 7.6 + (i % 3);
+	const h = 5 + ((i * 7) % 4);
+	return `M${x - 2.2} 90 L${x} ${90 - h} L${x + 2.2} 90`;
+}).join(' ');
+const EL_CAP_M = 900;
+
+/** One sketch of El Capitan per 900 m climbed, chalked in from the ground up; the last one only partly. */
+function ElCaps({ caps }: { caps: number }) {
+	const id = useId();
+	const many = caps > 12;
+	const n = many ? 1 : Math.max(1, Math.ceil(caps));
+	return (
+		<div className={`elcaps elcaps--${Math.min(n, 4)}`}>
+			<div className="elcaps__row">
+				{Array.from({ length: n }, (_, i) => {
+					const fill = many ? 1 : Math.min(1, Math.max(0, caps - i));
+					const h = 90 * fill;
+					return (
+						<svg key={i} className="elcap pop" style={d(0.4 + i * 0.08)} viewBox="0 0 110 92" aria-hidden="true">
+							<clipPath id={`${id}-${i}`}>
+								<path d={EL_CAP} />
+							</clipPath>
+							<g clipPath={`url(#${id}-${i})`}>
+								<rect className="elcap__fill grow-y" style={d(0.6 + i * 0.08)} x="0" y={90 - h} width="110" height={h} />
+							</g>
+							<path className="elcap__line elcap__thin" d={STREAKS} />
+							<path className="elcap__line" d={EL_CAP} />
+							<path className="elcap__line elcap__pines" d={PINES} />
+						</svg>
+					);
+				})}
+				{many && <span className="chalk-text elcaps__times pop" style={d(0.6)}>×{Math.round(caps)}</span>}
+			</div>
+			<p className="footnote elcaps__key rise" style={d(0.7)}>
+				{n > 1 || many ? 'Each one is ' : ''}El Capitan, {EL_CAP_M} m
+			</p>
+		</div>
+	);
+}
+
 export function buildSlides(w: YearReview): SlideDef[] {
 	const t = w.totals;
 	const prev = w.previous;
@@ -164,8 +210,7 @@ export function buildSlides(w: YearReview): SlideDef[] {
 			chalk: 'blue',
 			label: 'Vertical metres',
 			render: (active) => {
-				const caps = t.metres / 900;
-				const walls = Math.min(6, Math.ceil(caps));
+				const caps = t.metres / EL_CAP_M;
 				return (
 					<>
 						<p className="label rise" style={d(0.1)}>Straight up</p>
@@ -173,21 +218,7 @@ export function buildSlides(w: YearReview): SlideDef[] {
 							<Count value={t.metres} active={active} />
 							<span className="unit">m</span>
 						</p>
-						<svg className="walls rise" style={d(0.4)} viewBox={`0 0 ${Math.max(3, walls) * 34} 70`} aria-hidden="true">
-							{Array.from({ length: walls }, (_, i) => {
-								const h = 64 * Math.min(1, caps - i);
-								return (
-									<path
-										key={i}
-										transform={`translate(${i * 34} 0)`}
-										d={`M2 68 L4 ${68 - h * 0.7} L10 ${68 - h * 0.95} L18 ${68 - h} L26 ${68 - h * 0.8} L31 ${68 - h * 0.4} L32 68`}
-										className="draw"
-										pathLength={1}
-										style={d(0.5 + i * 0.15)}
-									/>
-								);
-							})}
-						</svg>
+						<ElCaps caps={caps} />
 						<p className="lede rise" style={d(0.8)}>
 							{caps >= 1 ? (
 								<>That's <span className="accent">El Capitan {caps.toFixed(1)}×</span>, one pitch at a time.</>
@@ -348,6 +379,38 @@ export function buildSlides(w: YearReview): SlideDef[] {
 	);
 
 	add(
+		w.unfinished && {
+			id: 'unfinished',
+			rock: 'gritstone',
+			chalk: 'yellow',
+			label: 'Unfinished business',
+			render: () => {
+				const u = w.unfinished!;
+				return (
+					<>
+						<Holds className="deco deco--holds" />
+						<p className="label rise" style={d(0.1)}>Unfinished business</p>
+						<h2 className="chalk-text title rise" style={{ ...d(0.2), ...fit(u.climb.route, 22) }}>
+							<RouteName name={u.climb.route} />
+						</h2>
+						<p className="rise" style={d(0.3)}>
+							<GradeTape climb={u.climb} big tilt={2} /> <Stars n={u.climb.stars} />
+						</p>
+						<p className="lede rise" style={d(0.45)}>
+							{plural(u.sessions, 'session')}, {plural(u.tries, 'try', 'tries')}
+							{u.climb.crag ? ` at ${u.climb.crag}` : ''}. Last burn {day(u.lastTried)}.
+						</p>
+						<p className="hand hand--xl hand--accent rise" style={d(0.7)}>
+							See you in {w.year + 1}.
+							<Underline seed={4} />
+						</p>
+					</>
+				);
+			}
+		}
+	);
+
+	add(
 		w.pyramid.length > 0 && {
 			id: 'pyramid',
 			rock: 'basalt',
@@ -470,34 +533,28 @@ export function buildSlides(w: YearReview): SlideDef[] {
 	);
 
 	add(
-		w.unfinished && {
-			id: 'unfinished',
-			rock: 'gritstone',
-			chalk: 'yellow',
-			label: 'Unfinished business',
-			render: () => {
-				const u = w.unfinished!;
-				return (
-					<>
-						<Holds className="deco deco--holds" />
-						<p className="label rise" style={d(0.1)}>Unfinished business</p>
-						<h2 className="chalk-text title rise" style={{ ...d(0.2), ...fit(u.climb.route, 22) }}>
-							<RouteName name={u.climb.route} />
-						</h2>
-						<p className="rise" style={d(0.3)}>
-							<GradeTape climb={u.climb} big tilt={2} /> <Stars n={u.climb.stars} />
-						</p>
-						<p className="lede rise" style={d(0.45)}>
-							{plural(u.sessions, 'session')}, {plural(u.tries, 'try', 'tries')}
-							{u.climb.crag ? ` at ${u.climb.crag}` : ''}. Last burn {day(u.lastTried)}.
-						</p>
-						<p className="hand hand--xl hand--accent rise" style={d(0.7)}>
-							See you in {w.year + 1}.
-							<Underline seed={4} />
-						</p>
-					</>
-				);
-			}
+		w.partners.length > 0 && {
+			id: 'partners',
+			rock: 'sandstone',
+			chalk: 'blue',
+			label: 'Rope crew',
+			render: () => (
+				<>
+					<p className="label rise" style={d(0.1)}>On belay</p>
+					<h2 className="chalk-text title rise" style={{ ...d(0.2), ...fit(w.partners[0].name, 22) }}>{w.partners[0].name}</h2>
+					<p className="hand rise" style={d(0.35)}>held your rope on {plural(w.partners[0].days, 'day')}. Buy them a beer.</p>
+					{w.partners.length > 1 && (
+						<ol className="rank rise" start={2} style={d(0.5)}>
+							{w.partners.slice(1, 5).map((p, i) => (
+								<li key={p.name} className="rise" style={d(0.6 + i * 0.12)}>
+									<span className="rank__name">{p.name}</span>
+									<span className="rank__value">{plural(p.days, 'day')}</span>
+								</li>
+							))}
+						</ol>
+					)}
+				</>
+			)
 		}
 	);
 
@@ -532,32 +589,6 @@ export function buildSlides(w: YearReview): SlideDef[] {
 							))}
 							.
 						</p>
-					)}
-				</>
-			)
-		}
-	);
-
-	add(
-		w.partners.length > 0 && {
-			id: 'partners',
-			rock: 'sandstone',
-			chalk: 'blue',
-			label: 'Rope crew',
-			render: () => (
-				<>
-					<p className="label rise" style={d(0.1)}>On belay</p>
-					<h2 className="chalk-text title rise" style={{ ...d(0.2), ...fit(w.partners[0].name, 22) }}>{w.partners[0].name}</h2>
-					<p className="hand rise" style={d(0.35)}>held your rope on {plural(w.partners[0].days, 'day')}. Buy them a beer.</p>
-					{w.partners.length > 1 && (
-						<ol className="rank rise" start={2} style={d(0.5)}>
-							{w.partners.slice(1, 5).map((p, i) => (
-								<li key={p.name} className="rise" style={d(0.6 + i * 0.12)}>
-									<span className="rank__name">{p.name}</span>
-									<span className="rank__value">{plural(p.days, 'day')}</span>
-								</li>
-							))}
-						</ol>
 					)}
 				</>
 			)
