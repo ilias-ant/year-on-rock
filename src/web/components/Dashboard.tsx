@@ -92,7 +92,7 @@ export function Dashboard({
 			</section>
 
 			<section className="highlights" aria-label="Your highlights" ref={tilesRef} tabIndex={-1}>
-				<h2 className="chalk-text section-title">The whole tick list</h2>
+				<h2 className="chalk-text section-title">Your cards</h2>
 				<div className="tiles">
 					{slides.slice(0, -1).map((s, i) => (
 						<Tile key={`${w.year}-${s.id}`} slide={s} index={i} onOpen={setOpen} />
