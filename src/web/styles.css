@@ -565,7 +565,25 @@ code {
 	gap: 1rem;
 	margin: 1.75rem 0;
 }
+/* Keep Play and Share on one line on phones. */
+@media (max-width: 480px) {
+	.hero__actions {
+		gap: 0.75rem;
+	}
+	.hero__actions .btn {
+		padding-inline: 1em;
+	}
+	.hero__actions .btn--primary {
+		font-size: 1.15rem;
+	}
+}
+.hero__side {
+	display: grid;
+	justify-items: center;
+	gap: 1.75rem;
+}
 .hero__card {
+	width: 100%;
 	transform: rotate(2deg);
 	filter: drop-shadow(0 1.5rem 2.5rem rgb(0 0 0 / 0.6));
 }
@@ -700,7 +718,7 @@ code {
 	.hero {
 		grid-template-columns: 1fr;
 	}
-	.hero__card {
+	.hero__side {
 		width: 100%;
 		max-width: 20rem;
 		margin: 0 auto;

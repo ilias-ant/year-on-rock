@@ -24,13 +24,22 @@ export function SlideFrame({ slide, active }: { slide: SlideDef; active: boolean
 export async function slideBlob(container: HTMLElement | null): Promise<Blob | null> {
 	const node = container?.querySelector<HTMLElement>('.slide');
 	if (!node) return null;
-	node.classList.add('is-capturing');
+	// Capture an off-screen copy showing the final frame. Toggling the capture class on the card
+	// itself restarted its entrance animations, so it visibly flickered and replayed.
+	const stage = document.createElement('div');
+	stage.setAttribute('aria-hidden', 'true');
+	stage.style.cssText = `position: fixed; left: -10000px; top: 0; width: ${node.offsetWidth}px; pointer-events: none;`;
+	const copy = node.cloneNode(true) as HTMLElement;
+	copy.classList.add('is-capturing');
+	stage.append(copy);
+	document.body.append(stage);
 	try {
-		return await toBlob(node, { canvasWidth: 1080, canvasHeight: 1920, pixelRatio: 1 });
+		await Promise.all([...copy.querySelectorAll('img')].map((img) => img.decode().catch(() => {})));
+		return await toBlob(copy, { canvasWidth: 1080, canvasHeight: 1920, pixelRatio: 1 });
 	} catch {
 		return null;
 	} finally {
-		node.classList.remove('is-capturing');
+		stage.remove();
 	}
 }
 

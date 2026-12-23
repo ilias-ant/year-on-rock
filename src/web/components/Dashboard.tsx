@@ -73,9 +73,6 @@ export function Dashboard({
 						<button className="btn btn--primary" onClick={() => setOpen(0)}>
 							▶ Play the story
 						</button>
-						<button className="btn btn--ghost" onClick={() => saveSlideImage(summaryRef.current, fileName)}>
-							Save summary card
-						</button>
 						<ShareButton frame={summaryRef} fileName={fileName} className="btn btn--ghost" watch={slides} />
 					</div>
 					{w.facts.length > 0 && (
@@ -86,8 +83,13 @@ export function Dashboard({
 						</ul>
 					)}
 				</div>
-				<div className="hero__card" ref={summaryRef}>
-					<SlideFrame slide={slides[slides.length - 1]} active />
+				<div className="hero__side">
+					<div className="hero__card" ref={summaryRef}>
+						<SlideFrame slide={slides[slides.length - 1]} active />
+					</div>
+					<button className="btn btn--ghost btn--sm hero__save" onClick={() => saveSlideImage(summaryRef.current, fileName)}>
+						Save this card
+					</button>
 				</div>
 			</section>
 
