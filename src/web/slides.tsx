@@ -267,6 +267,144 @@ export function buildSlides(w: YearReview): SlideDef[] {
 	);
 
 	add(
+		w.hardest && {
+			id: 'hardest',
+			rock: 'sandstone',
+			chalk: 'yellow',
+			label: 'Hardest send',
+			render: () => {
+				const h = w.hardest!;
+				const up = prev?.hardest && (h.score ?? 0) > (prev.hardest.score ?? 0);
+				return (
+					<>
+						<Handprint className="deco deco--hand-tr" />
+						<p className="label rise" style={d(0.1)}>Hardest send</p>
+						<p className="rise grade-hero" style={d(0.2)}>
+							<Circled seed={3}>
+								<span className="chalk-text giant grade accent" style={fit(h.grade ?? '', 42, 62, 0.5)}>
+									{h.grade}
+								</span>
+							</Circled>
+						</p>
+						<h2 className="chalk-text headline rise" style={d(0.4)}>
+							<RouteName name={h.route} />
+						</h2>
+						<p className="lede rise" style={d(0.5)}>
+							{h.tick ?? 'Sent'} · {h.crag} · {day(h.date)}
+						</p>
+						{up && (
+							<p className="hand hand--accent rise" style={d(0.7)}>
+								↑ up from {prev!.hardest!.grade} in {prev!.year}
+							</p>
+						)}
+						{w.hardestFirstGo && w.hardestFirstGo.ascentId !== h.ascentId && (
+							<p className="footnote rise" style={d(0.85)}>
+								Hardest first go: <b>{w.hardestFirstGo.grade}</b> {splitName(w.hardestFirstGo.route)[0]} ({w.hardestFirstGo.tick?.toLowerCase()})
+							</p>
+						)}
+					</>
+				);
+			}
+		}
+	);
+
+	add(
+		w.project && {
+			id: 'project',
+			rock: 'tufa',
+			chalk: 'pink',
+			label: 'Project of the year',
+			render: (active) => {
+				const p = w.project!;
+				return (
+					<>
+						<p className="label rise" style={d(0.1)}>Project of the year</p>
+						<h2 className="chalk-text title rise" style={{ ...d(0.2), ...fit(p.climb.route, 17) }}>
+							<RouteName name={p.climb.route} />
+						</h2>
+						<p className="rise" style={d(0.3)}>
+							<GradeTape climb={p.climb} big /> <Stars n={p.climb.stars} />
+						</p>
+						<div className="project-tally rise" style={d(0.45)}>
+							<Tally n={p.sessions} max={60} />
+							<p className="hand hand--lg">
+								<b className="accent">
+									<Count value={p.sessions} active={active} />
+								</b>{' '}
+								{noun(p.sessions, 'session')}, <b className="accent">{p.tries}</b> {noun(p.tries, 'try', 'tries')}
+							</p>
+						</div>
+						<p className="lede rise" style={d(0.6)}>
+							First burn {day(p.firstTried, p.spannedYears)}
+							{p.climb.crag ? ` at ${p.climb.crag}` : ''}.
+						</p>
+						<span className="sent stamp-in" style={d(1.1)}>
+							<Tape tilt={-8} className="tape--lg">sent {day(p.climb.date)} ✓</Tape>
+						</span>
+					</>
+				);
+			}
+		}
+	);
+
+	add(
+		w.pyramid.length > 0 && {
+			id: 'pyramid',
+			rock: 'basalt',
+			chalk: 'blue',
+			label: 'Grade pyramid',
+			render: () => {
+				const p = w.pyramid[0];
+				const sends = p.rows.reduce((s, r) => s + r.count, 0);
+				return (
+					<>
+						<p className="label rise" style={d(0.1)}>Your {p.discipline} pyramid</p>
+						<h2 className="chalk-text headline rise" style={d(0.2)}>
+							{plural(sends, 'send')}, {plural(p.rows.length, 'grade')}
+						</h2>
+						<div className="rise" style={d(0.3)}>
+							<Pyramid rows={p.rows} />
+						</div>
+						<ul className="legend rise" style={d(0.9)}>
+							{BANDS.filter((b) => p.rows.some((r) => r.band === b.id)).map((b) => (
+								<li key={b.id}>
+									<i style={{ background: BAND_COLORS[b.id - 1] }} />
+									{b.name}
+								</li>
+							))}
+							<li>
+								<i className="legend__firstgo" /> first go
+							</li>
+						</ul>
+					</>
+				);
+			}
+		}
+	);
+
+	add({
+		id: 'months',
+		rock: 'granite',
+		chalk: 'pink',
+		label: 'Month by month',
+		render: () => (
+			<>
+				<p className="label rise" style={d(0.1)}>Month by month</p>
+				<h2 className="chalk-text headline rise" style={d(0.2)}>
+					{w.peakMonth != null ? `${monthShort(w.peakMonth)} led with ${w.months[w.peakMonth].days} days` : 'Your rhythm'}
+				</h2>
+				<div className="rise" style={d(0.3)}>
+					<MonthBars months={w.months} peak={w.peakMonth} />
+				</div>
+				<div className="stat-row rise" style={d(0.8)}>
+					<span><b>{Math.round(w.weekendShare * 100)}%</b> weekends</span>
+					{w.bestDay && <span><b>{w.bestDay.ascents}</b> {noun(w.bestDay.ascents, 'route')} on your biggest day ({day(w.bestDay.date)})</span>}
+				</div>
+			</>
+		)
+	});
+
+	add(
 		(w.trips.length > 0 || w.countries.length > 1) && {
 			id: 'travel',
 			rock: 'gritstone',
@@ -330,144 +468,6 @@ export function buildSlides(w: YearReview): SlideDef[] {
 			}
 		}
 	);
-
-	add(
-		w.project && {
-			id: 'project',
-			rock: 'tufa',
-			chalk: 'pink',
-			label: 'Project of the year',
-			render: (active) => {
-				const p = w.project!;
-				return (
-					<>
-						<p className="label rise" style={d(0.1)}>Project of the year</p>
-						<h2 className="chalk-text title rise" style={{ ...d(0.2), ...fit(p.climb.route, 17) }}>
-							<RouteName name={p.climb.route} />
-						</h2>
-						<p className="rise" style={d(0.3)}>
-							<GradeTape climb={p.climb} big /> <Stars n={p.climb.stars} />
-						</p>
-						<div className="project-tally rise" style={d(0.45)}>
-							<Tally n={p.sessions} max={60} />
-							<p className="hand hand--lg">
-								<b className="accent">
-									<Count value={p.sessions} active={active} />
-								</b>{' '}
-								{noun(p.sessions, 'session')}, <b className="accent">{p.tries}</b> {noun(p.tries, 'try', 'tries')}
-							</p>
-						</div>
-						<p className="lede rise" style={d(0.6)}>
-							First burn {day(p.firstTried, p.spannedYears)}
-							{p.climb.crag ? ` at ${p.climb.crag}` : ''}.
-						</p>
-						<span className="sent stamp-in" style={d(1.1)}>
-							<Tape tilt={-8} className="tape--lg">sent {day(p.climb.date)} ✓</Tape>
-						</span>
-					</>
-				);
-			}
-		}
-	);
-
-	add(
-		w.hardest && {
-			id: 'hardest',
-			rock: 'sandstone',
-			chalk: 'yellow',
-			label: 'Hardest send',
-			render: () => {
-				const h = w.hardest!;
-				const up = prev?.hardest && (h.score ?? 0) > (prev.hardest.score ?? 0);
-				return (
-					<>
-						<Handprint className="deco deco--hand-tr" />
-						<p className="label rise" style={d(0.1)}>Hardest send</p>
-						<p className="rise grade-hero" style={d(0.2)}>
-							<Circled seed={3}>
-								<span className="chalk-text giant grade accent" style={fit(h.grade ?? '', 42, 62, 0.5)}>
-									{h.grade}
-								</span>
-							</Circled>
-						</p>
-						<h2 className="chalk-text headline rise" style={d(0.4)}>
-							<RouteName name={h.route} />
-						</h2>
-						<p className="lede rise" style={d(0.5)}>
-							{h.tick ?? 'Sent'} · {h.crag} · {day(h.date)}
-						</p>
-						{up && (
-							<p className="hand hand--accent rise" style={d(0.7)}>
-								↑ up from {prev!.hardest!.grade} in {prev!.year}
-							</p>
-						)}
-						{w.hardestFirstGo && w.hardestFirstGo.ascentId !== h.ascentId && (
-							<p className="footnote rise" style={d(0.85)}>
-								Hardest first go: <b>{w.hardestFirstGo.grade}</b> {splitName(w.hardestFirstGo.route)[0]} ({w.hardestFirstGo.tick?.toLowerCase()})
-							</p>
-						)}
-					</>
-				);
-			}
-		}
-	);
-
-	add(
-		w.pyramid.length > 0 && {
-			id: 'pyramid',
-			rock: 'basalt',
-			chalk: 'blue',
-			label: 'Grade pyramid',
-			render: () => {
-				const p = w.pyramid[0];
-				const sends = p.rows.reduce((s, r) => s + r.count, 0);
-				return (
-					<>
-						<p className="label rise" style={d(0.1)}>Your {p.discipline} pyramid</p>
-						<h2 className="chalk-text headline rise" style={d(0.2)}>
-							{plural(sends, 'send')}, {plural(p.rows.length, 'grade')}
-						</h2>
-						<div className="rise" style={d(0.3)}>
-							<Pyramid rows={p.rows} />
-						</div>
-						<ul className="legend rise" style={d(0.9)}>
-							{BANDS.filter((b) => p.rows.some((r) => r.band === b.id)).map((b) => (
-								<li key={b.id}>
-									<i style={{ background: BAND_COLORS[b.id - 1] }} />
-									{b.name}
-								</li>
-							))}
-							<li>
-								<i className="legend__firstgo" /> first go
-							</li>
-						</ul>
-					</>
-				);
-			}
-		}
-	);
-
-	add({
-		id: 'months',
-		rock: 'granite',
-		chalk: 'pink',
-		label: 'Month by month',
-		render: () => (
-			<>
-				<p className="label rise" style={d(0.1)}>Month by month</p>
-				<h2 className="chalk-text headline rise" style={d(0.2)}>
-					{w.peakMonth != null ? `${monthShort(w.peakMonth)} led with ${w.months[w.peakMonth].days} days` : 'Your rhythm'}
-				</h2>
-				<div className="rise" style={d(0.3)}>
-					<MonthBars months={w.months} peak={w.peakMonth} />
-				</div>
-				<div className="stat-row rise" style={d(0.8)}>
-					<span><b>{Math.round(w.weekendShare * 100)}%</b> weekends</span>
-					{w.bestDay && <span><b>{w.bestDay.ascents}</b> {noun(w.bestDay.ascents, 'route')} on your biggest day ({day(w.bestDay.date)})</span>}
-				</div>
-			</>
-		)
-	});
 
 	add(
 		w.unfinished && {
