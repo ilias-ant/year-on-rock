@@ -1,8 +1,8 @@
 import { useId, type CSSProperties, type ReactNode } from 'react';
 import { BANDS } from '../shared/grades.ts';
-import type { ClimbRef, YearReview } from '../shared/yearReview.ts';
+import type { ClimbRef, StyleShare, YearReview } from '../shared/yearReview.ts';
 import { MONTHS } from '../shared/yearReview.ts';
-import { BAND_COLORS, Donut, MonthBars, PlaceMap, Pyramid, YearCalendar } from './components/charts.tsx';
+import { BAND_COLORS, Donut, MonthBars, Pyramid, YearCalendar } from './components/charts.tsx';
 import { Circled, Handprint, Holds, Tally, Tape, Underline, type Rock } from './components/chalk.tsx';
 import { day, fmt, monthShort, noun, plural, splitName, useCountUp } from './lib.ts';
 
@@ -147,6 +147,28 @@ function ElCaps({ caps }: { caps: number }) {
 			</p>
 		</div>
 	);
+}
+
+const STYLE_PEOPLE: Record<StyleShare['discipline'], string> = {
+	sport: 'sport climber',
+	trad: 'trad climber',
+	boulder: 'boulderer',
+	other: 'climber off the beaten track'
+};
+
+/** A headline for the style mix that works for any style: a specialist, a pair, or an all-rounder. */
+function mixHeadline(mix: StyleShare[]): [string, string | null] {
+	const [a, b, c] = mix;
+	if (a.percent >= 80) {
+		const rest = mix.slice(1).map((m) => m.label.toLowerCase());
+		return [
+			`A ${STYLE_PEOPLE[a.discipline]} through and through.`,
+			rest.length ? `With a little ${rest.join(' and ')} on the side.` : `Every log this year was ${a.detail ?? a.label.toLowerCase()}.`
+		];
+	}
+	if (c && c.percent >= 15) return ['A true all-rounder.', `${a.label}, ${b.label.toLowerCase()}, and ${c.label.toLowerCase()}, all in one year.`];
+	if (b.percent >= 35) return [`${a.label} and ${b.label.toLowerCase()}, side by side.`, null];
+	return [`Mostly ${a.label.toLowerCase()}.`, `With ${b.label.toLowerCase()} for a change of scene.`];
 }
 
 export function buildSlides(w: YearReview): SlideDef[] {
@@ -468,30 +490,46 @@ export function buildSlides(w: YearReview): SlideDef[] {
 	});
 
 	add(
-		(w.trips.length > 0 || w.countries.length > 1) && {
-			id: 'travel',
+		w.styleMix.length > 0 && {
+			id: 'styles',
 			rock: 'gritstone',
 			chalk: 'orange',
-			label: 'On the road',
-			render: () => {
-				const trip = w.trips[0];
+			label: 'Style mix',
+			render: (active) => {
+				const [headline, sub] = mixHeadline(w.styleMix);
 				return (
 					<>
-						<p className="label rise" style={d(0.1)}>Road trip</p>
-						<div className="map-wrap rise" style={d(0.2)}>
-							<PlaceMap w={w} />
+						<p className="label rise" style={d(0.1)}>How you climb</p>
+						<h2 className="chalk-text headline rise" style={d(0.2)}>
+							{headline}
+						</h2>
+						<div className="mix">
+							{w.styleMix.map((m, i) => (
+								<div key={m.discipline} className={`mix__row rise${i === 0 ? ' mix__row--top' : ''}`} style={d(0.35 + i * 0.12)}>
+									<b className="chalk-text mix__pct">
+										<Count value={m.percent} active={active} />%
+									</b>
+									<div className="mix__body">
+										<span className="mix__name">
+											{m.label}
+											{m.detail && <small> ({m.detail})</small>}
+										</span>
+										<span className="mix__bar">
+											<span className="grow-x" style={{ ...d(0.5 + i * 0.12), width: `${Math.max(m.percent, 1)}%` }} />
+										</span>
+										<small className="mix__meta">
+											{plural(m.count, 'log')} · {plural(m.days, 'day')}
+											{m.hardest?.grade && <> · hardest {m.hardest.grade}</>}
+										</small>
+									</div>
+								</div>
+							))}
 						</div>
-						{trip && (
-							<h2 className="chalk-text headline rise" style={d(0.5)}>
-								{trip.name}
-								{trip.country && <span className="muted">, {trip.country}</span>}
-							</h2>
+						{sub && (
+							<p className="lede rise" style={d(0.35 + w.styleMix.length * 0.12)}>
+								{sub}
+							</p>
 						)}
-						<div className="stat-row rise" style={d(0.65)}>
-							{trip && <span><b>{trip.days}</b> {noun(trip.days, 'day')} away</span>}
-							{w.farthest && <span><b>{fmt(w.farthest.km)} km</b> from home rock</span>}
-							<span><b>{w.countries.length}</b> {noun(w.countries.length, 'country', 'countries')}</span>
-						</div>
 					</>
 				);
 			}

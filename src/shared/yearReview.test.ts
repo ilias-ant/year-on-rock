@@ -4,7 +4,7 @@ import { bandOf, gradeScore } from './grades.ts';
 import { calendarDay, fromApiAscent, fromCsvRow, heightMetres, splitPartners } from './normalize.ts';
 import { classifyTick } from './ticks.ts';
 import type { Ascent } from './types.ts';
-import { computeYearReview, defaultYear } from './yearReview.ts';
+import { computeYearReview, defaultYear, wholePercents } from './yearReview.ts';
 
 let seq = 0;
 function ascent(over: Partial<Ascent> & { date: string }, route: Partial<Ascent['route']> = {}): Ascent {
@@ -237,5 +237,59 @@ describe('hero facts', () => {
 			expect(facts).toHaveLength(FACT_COUNT);
 			expect(new Set(facts).size).toBe(FACT_COUNT);
 		}
+	});
+});
+
+describe('style mix', () => {
+	const boulder = (date: string, grade: string, i: number) =>
+		ascent({ date }, { id: `b${i}`, discipline: 'boulder', style: 'Boulder', grade, score: gradeScore(grade, 'boulder') });
+	const trad = (date: string, i: number) => ascent({ date }, { id: `t${i}`, discipline: 'trad', style: 'Trad', grade: '18', score: gradeScore('18', 'trad') });
+	const sport = (date: string, i: number) => ascent({ date }, { id: `s${i}`, discipline: 'sport', style: 'Sport' });
+
+	it('puts a boulderer\'s bouldering first, with its own hardest send and days', () => {
+		const list = [
+			...Array.from({ length: 6 }, (_, i) => boulder(`2026-03-0${1 + (i % 3)}`, i === 5 ? '7A' : '6B', i)),
+			...Array.from({ length: 3 }, (_, i) => sport('2026-05-01', i)),
+			trad('2026-06-01', 0)
+		];
+		const mix = computeYearReview(list, null, 2026).styleMix;
+		expect(mix.map((m) => [m.label, m.percent, m.count, m.days])).toEqual([
+			['Bouldering', 60, 6, 3],
+			['Sport', 30, 3, 1],
+			['Trad', 10, 1, 1]
+		]);
+		expect(mix[0].hardest?.grade).toBe('7A');
+		expect(mix[2].hardest?.discipline).toBe('trad');
+	});
+
+	it('leaves out logs with no style, and names what Other holds', () => {
+		const list = [
+			trad('2026-01-01', 1),
+			trad('2026-01-02', 2),
+			ascent({ date: '2026-01-03' }, { id: 'u1', discipline: 'other', style: 'Unknown' }),
+			ascent({ date: '2026-01-03' }, { id: 'u2', discipline: 'other', style: null }),
+			ascent({ date: '2026-01-04' }, { id: 'o1', discipline: 'other', style: 'Top rope' }),
+			ascent({ date: '2026-01-04' }, { id: 'o2', discipline: 'other', style: 'Top rope' }),
+			ascent({ date: '2026-01-05' }, { id: 'o3', discipline: 'other', style: 'Aid' })
+		];
+		const mix = computeYearReview(list, null, 2026).styleMix;
+		expect(mix.map((m) => [m.label, m.count, m.percent])).toEqual([
+			['Other', 3, 60],
+			['Trad', 2, 40]
+		]);
+		expect(mix[0].detail).toBe('top rope and aid');
+	});
+
+	it('is a single 100% row for a one-style year', () => {
+		const mix = computeYearReview([sport('2026-02-01', 1), sport('2026-02-02', 2)], null, 2026).styleMix;
+		expect(mix).toHaveLength(1);
+		expect(mix[0]).toMatchObject({ label: 'Sport', percent: 100 });
+	});
+
+	it('rounds to whole percentages that add up to 100', () => {
+		expect(wholePercents([1, 1, 1])).toEqual([34, 33, 33]);
+		expect(wholePercents([199, 1])).toEqual([99, 1]);
+		expect(wholePercents([2, 1, 1, 1, 1, 1, 1]).reduce((a, b) => a + b)).toBe(100);
+		expect(wholePercents([0, 0])).toEqual([0, 0]);
 	});
 });

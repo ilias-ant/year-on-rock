@@ -6,6 +6,68 @@ import { bandOf, firstGrade } from './grades.ts';
 import { TICK_LABELS } from './ticks.ts';
 import type { Ascent, Discipline, Profile, TickKind } from './types.ts';
 
+export interface StyleShare {
+	discipline: Discipline;
+	/** Sport, Trad, Bouldering, or Other. */
+	label: string;
+	/** For Other: the styles it holds, e.g. "top rope and aid". */
+	detail: string | null;
+	count: number;
+	/** Whole percentages that add up to 100. */
+	percent: number;
+	days: number;
+	hardest: ClimbRef | null;
+}
+
+const STYLE_LABELS: Record<Discipline, string> = { sport: 'Sport', trad: 'Trad', boulder: 'Bouldering', other: 'Other' };
+
+/** Whole-number percentages that still add up to 100 (largest remainder). Anything logged shows at least 1%. */
+export function wholePercents(counts: number[]): number[] {
+	const total = counts.reduce((a, b) => a + b, 0);
+	if (!total) return counts.map(() => 0);
+	const exact = counts.map((c) => (c * 100) / total);
+	const out = exact.map(Math.floor);
+	const order = exact.map((x, i) => [x - Math.floor(x), i] as const).sort((a, b) => b[0] - a[0]);
+	for (let k = 0, left = 100 - out.reduce((a, b) => a + b, 0); k < left; k++) out[order[k][1]]++;
+	for (let i = 0; i < out.length; i++) {
+		if (counts[i] > 0 && out[i] === 0) {
+			out[i] = 1;
+			out[out.indexOf(Math.max(...out))]--;
+		}
+	}
+	return out;
+}
+
+/**
+ * The year by climbing style, from each route's gear style on theCrag. Logs with no style
+ * (or theCrag's "Unknown") are left out rather than lumped into Other.
+ */
+export function styleMix(ascents: Ascent[], hardest: ClimbRef[]): StyleShare[] {
+	const known = ascents.filter((a) => a.route.style && !/^unknown$/i.test(a.route.style.trim()));
+	const groups = new Map<Discipline, Ascent[]>();
+	for (const a of known) groups.set(a.route.discipline, [...(groups.get(a.route.discipline) ?? []), a]);
+	const rows = [...groups.entries()].sort((a, b) => b[1].length - a[1].length);
+	const percents = wholePercents(rows.map(([, list]) => list.length));
+	return rows.map(([discipline, list], i) => {
+		const others =
+			discipline === 'other' ? byCount(list.reduce((m, a) => inc(m, a.route.style!.trim().toLowerCase()), new Map<string, number>())) : [];
+		return {
+			discipline,
+			label: STYLE_LABELS[discipline],
+			detail: others.length
+				? others
+						.slice(0, 2)
+						.map(([s]) => s)
+						.join(' and ')
+				: null,
+			count: list.length,
+			percent: percents[i],
+			days: new Set(list.map((a) => a.date.slice(0, 10))).size,
+			hardest: hardest.find((h) => h.discipline === discipline) ?? null
+		};
+	});
+}
+
 export interface ClimbRef {
 	ascentId: string;
 	route: string;
@@ -55,6 +117,8 @@ export interface YearReview {
 	} | null;
 	ticks: { kind: TickKind; label: string; count: number }[];
 	disciplines: { discipline: Discipline; count: number }[];
+	/** How the year splits across sport, trad, bouldering, and anything else, biggest first. */
+	styleMix: StyleShare[];
 	hardest: ClimbRef | null;
 	hardestFirstGo: ClimbRef | null;
 	hardestByDiscipline: ClimbRef[];
@@ -627,6 +691,7 @@ export function computeYearReview(all: Ascent[], profile: Profile | null, year: 
 			return h ? toRef(h) : null;
 		})(),
 		hardestByDiscipline,
+		styleMix: styleMix(ascents, hardestByDiscipline),
 		project,
 		unfinished,
 		pyramid,

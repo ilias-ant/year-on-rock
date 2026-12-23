@@ -1371,42 +1371,6 @@ code {
 	font-size: 6cqw;
 }
 
-/* Map */
-.map-wrap {
-	margin: 0 -4cqw 2cqw;
-	border: 0.6cqw dashed color-mix(in srgb, var(--chalk) 30%, transparent);
-	border-radius: 3cqw;
-}
-.place-map {
-	display: block;
-	width: 100%;
-	overflow: visible;
-	filter: url(#chalk-soft);
-}
-.place-map__grid {
-	fill: color-mix(in srgb, var(--chalk) 22%, transparent);
-}
-.place-map__dot {
-	fill: var(--chalk);
-}
-.place-map__home {
-	fill: none;
-	stroke: var(--accent);
-	stroke-width: 1.4;
-}
-.place-map__arc {
-	fill: none;
-	stroke: var(--accent);
-	stroke-width: 1;
-	stroke-linecap: round;
-	stroke-dasharray: 1;
-}
-.place-map__label {
-	fill: var(--chalk);
-	font-size: 6px;
-	font-family: var(--hand);
-	font-weight: 700;
-}
 
 /* DNA */
 .dna {
@@ -1441,6 +1405,68 @@ code {
 	display: block;
 	height: 100%;
 	background: var(--accent);
+}
+
+/* Style mix: one row per style, biggest first; only the top one in coloured chalk. */
+.mix {
+	display: grid;
+	gap: 4.5cqw;
+	margin-top: 4cqw;
+}
+.mix__row {
+	display: grid;
+	grid-template-columns: 31cqw 1fr;
+	align-items: center;
+	gap: 3.5cqw;
+}
+.mix__pct {
+	font-size: 13.5cqw;
+	line-height: 1;
+	text-align: right;
+	white-space: nowrap;
+}
+.mix__row--top .mix__pct {
+	color: var(--accent);
+}
+.mix__body {
+	display: grid;
+	gap: 1.4cqw;
+	min-width: 0;
+}
+.mix__name {
+	font-size: 5.6cqw;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+}
+.mix__name small {
+	font-size: 3.8cqw;
+	font-weight: 500;
+	text-transform: none;
+	letter-spacing: 0;
+	color: var(--chalk-dim);
+}
+.mix__bar {
+	height: 2cqw;
+	border-radius: 2cqw;
+	background: color-mix(in srgb, var(--chalk) 18%, transparent);
+	overflow: hidden;
+	filter: url(#chalk-soft);
+}
+.mix__bar span {
+	display: block;
+	height: 100%;
+	background: var(--chalk);
+}
+.mix__row--top .mix__bar span {
+	background: var(--accent);
+}
+.mix__meta {
+	font-size: 4cqw;
+	color: var(--chalk-dim);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
 }
 
 /* Summary card */
@@ -1638,10 +1664,6 @@ code {
 	to {
 		stroke-dasharray: var(--len) var(--gap);
 	}
-}
-.place-map .pop {
-	transform-box: fill-box;
-	transform-origin: center;
 }
 
 /* Image export and reduced motion both show the final frame. */
