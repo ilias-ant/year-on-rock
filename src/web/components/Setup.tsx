@@ -1,7 +1,7 @@
 import { useLayoutEffect } from 'react';
 import { importCsv, loadDemo } from '../data/sources.ts';
 import { RockFace, Tape } from './chalk.tsx';
-import { RopeAndBrush } from './Gear.tsx';
+import { ClippingPhoto } from './Gear.tsx';
 import { CsvButton, KeyForm, useDataActions } from './DataMenu.tsx';
 
 export function Setup({ onChanged }: { onChanged: () => void }) {
@@ -36,7 +36,7 @@ export function Setup({ onChanged }: { onChanged: () => void }) {
 							<li>Your logbook stays in your browser</li>
 						</ul>
 					</div>
-					<RopeAndBrush className="setup__kit" />
+					<ClippingPhoto className="setup__art" />
 				</div>
 				<div className="setup__options">
 					<div className="option">

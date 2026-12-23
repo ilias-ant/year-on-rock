@@ -254,6 +254,35 @@ button {
 	/* The photo crops the rope (left) and the brush's cord (right): fade both ends out. */
 	mask-image: linear-gradient(to right, transparent, #000 14%, #000 90%, transparent);
 }
+/* The clipping photo: its edges fade to transparent, so no shadow or blend is needed. */
+.setup__art {
+	margin: 0;
+	justify-self: center;
+	width: min(100%, 25rem, 41vh);
+	pointer-events: none;
+}
+.setup__art img {
+	display: block;
+	width: 100%;
+	height: auto;
+}
+.setup__credit {
+	margin-top: -1.2rem;
+	text-align: center;
+	font-size: 0.72rem;
+	letter-spacing: 0.02em;
+	color: color-mix(in srgb, var(--chalk-dim) 70%, transparent);
+	pointer-events: auto;
+}
+.setup__credit a {
+	color: inherit;
+}
+/* Short laptop screens: keep the photo no taller than the text beside it. */
+@media (max-height: 640px) {
+	.setup__art {
+		width: min(100%, 34vh);
+	}
+}
 /* Narrow screens: one column, photo tucked into the top corner. */
 @media (max-width: 820px) {
 	.setup__hero {
@@ -265,12 +294,28 @@ button {
 		right: 3vw;
 		top: 7vh;
 	}
+	.setup__art {
+		position: absolute;
+		width: 27vw;
+		right: 2vw;
+		top: 2vh;
+	}
 }
 @media (max-width: 600px) {
 	.setup__kit {
 		width: 36vw;
 		right: 1vw;
 		top: 1.5rem;
+	}
+	.setup__art {
+		width: min(34vw, 11rem);
+		right: 0;
+		top: 0.75rem;
+	}
+	.setup__credit {
+		margin-top: -0.6rem;
+		font-size: 0.56rem;
+		line-height: 1.25;
 	}
 }
 @media (max-width: 400px) {
