@@ -1,6 +1,7 @@
 import { useId, useRef, useState } from 'react';
 import type { Status } from '../../shared/types.ts';
 import { clearAll, importCsv, loadDemo, savedKey, syncFromTheCrag } from '../data/sources.ts';
+import { loadReview } from '../lazy.ts';
 
 /** Sync / import / demo / clear controls, shared by the setup screen and the dashboard. */
 export function useDataActions(onChanged: () => void) {
@@ -9,6 +10,8 @@ export function useDataActions(onChanged: () => void) {
 	const run = async (label: string, fn: () => Promise<unknown>) => {
 		setBusy(label);
 		setError(null);
+		// Fetch the dashboard while the logbook is read; a failed fetch retries when it's needed.
+		loadReview().catch(() => {});
 		try {
 			await fn();
 			onChanged();

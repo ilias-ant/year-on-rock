@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+
+Sitemap: https://year-on-rock.dark-cherry-4abe.workers.dev/sitemap.xml

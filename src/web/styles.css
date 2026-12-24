@@ -192,6 +192,11 @@ button {
 	padding: 2rem;
 }
 
+/* A returning visitor's browser holds a logbook: keep the prerendered landing page out of sight. */
+.has-logbook #root {
+	visibility: hidden;
+}
+
 .loading {
 	width: 3rem;
 	height: 3rem;
@@ -344,6 +349,8 @@ button {
 	text-transform: uppercase;
 }
 .setup__slogan {
+	/* The build adds "Caveat Slogan": Caveat cut to this line's letters (scripts/prerender.mjs). */
+	font-family: 'Caveat Slogan', var(--hand);
 	text-wrap: balance;
 	margin: 0 0 clamp(0.5rem, 1.6vh, 1rem);
 	font-size: clamp(1.4rem, min(3.4vw, 4.4vh), 2.6rem);
