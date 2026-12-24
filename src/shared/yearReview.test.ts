@@ -173,6 +173,25 @@ describe('computeYearReview', () => {
 		expect(w.facts.some((f) => f.includes('up from 6c'))).toBe(true);
 	});
 
+	it('lists the three hardest sends as big sends, one per route', () => {
+		const route = (id: string, grade: string) => ({ id, name: id, grade, score: gradeScore(grade) });
+		const w = computeYearReview(
+			[
+				ascent({ date: '2026-03-01', tick: 'Hang dog' }, route('hard-project', '7b')),
+				ascent({ date: '2026-05-16' }, route('kiklopes', '7a+')),
+				ascent({ date: '2026-05-20' }, route('girasko', '7a+')),
+				ascent({ date: '2026-06-01' }, route('girasko', '7a+')),
+				ascent({ date: '2026-11-08' }, route('akron', '7a')),
+				ascent({ date: '2026-05-30' }, route('pocket-pie', '7a')),
+				ascent({ date: '2026-09-01', tick: 'Onsight' }, route('peripatos', '6a+'))
+			],
+			null,
+			2026
+		)!;
+		// Attempts never count, repeats count once, and the earlier of two 7a sends wins the tie.
+		expect(w.topSends.map((c) => c.route)).toEqual(['kiklopes', 'girasko', 'pocket-pie']);
+	});
+
 	it('merges slash grades into one pyramid row', () => {
 		const w = computeYearReview(
 			[ascent({ date: '2026-01-01' }, { id: 'x', grade: '6a/a+' }), ascent({ date: '2026-01-02' }, { id: 'y', grade: '6a' })],

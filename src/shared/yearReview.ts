@@ -122,6 +122,8 @@ export interface YearReview {
 	hardest: ClimbRef | null;
 	hardestFirstGo: ClimbRef | null;
 	hardestByDiscipline: ClimbRef[];
+	/** The year's three hardest sends, one per route, hardest first (ties: first-go ticks, then earlier). */
+	topSends: ClimbRef[];
 	project: {
 		climb: ClimbRef;
 		sessions: number;
@@ -544,6 +546,14 @@ export function computeYearReview(all: Ascent[], profile: Profile | null, year: 
 		.sort(harder)
 		.map(toRef);
 
+	const routesSeen = new Set<string>();
+	const topSends = sends
+		.filter((a) => a.route.score != null)
+		.sort(harder)
+		.filter((a) => !routesSeen.has(a.route.id) && !!routesSeen.add(a.route.id))
+		.slice(0, 3)
+		.map(toRef);
+
 	// Project of the year: the sent route that took the most sessions, counting earlier years.
 	const byRoute = new Map<string, Ascent[]>();
 	for (const a of all) byRoute.set(a.route.id, [...(byRoute.get(a.route.id) ?? []), a]);
@@ -694,6 +704,7 @@ export function computeYearReview(all: Ascent[], profile: Profile | null, year: 
 			return h ? toRef(h) : null;
 		})(),
 		hardestByDiscipline,
+		topSends,
 		styleMix: styleMix(ascents, hardestByDiscipline),
 		project,
 		unfinished,

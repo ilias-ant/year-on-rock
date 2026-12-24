@@ -667,16 +667,6 @@ export function buildSlides(w: YearReview): SlideDef[] {
 	return slides;
 }
 
-/** Up to three standout sends (project of the year, hardest send, hardest first go, …), hardest first. */
-function bigSends(w: YearReview): ClimbRef[] {
-	const picks = [w.project?.climb, w.hardest, w.hardestFirstGo, ...w.hardestByDiscipline];
-	const seen = new Set<string>();
-	return picks
-		.filter((c): c is ClimbRef => c != null && c.grade != null && !seen.has(c.ascentId) && !!seen.add(c.ascentId))
-		.slice(0, 3)
-		.sort((a, b) => (b.score ?? -Infinity) - (a.score ?? -Infinity));
-}
-
 export function Summary({ w }: { w: YearReview }) {
 	const t = w.totals;
 	return (
@@ -717,7 +707,7 @@ export function Summary({ w }: { w: YearReview }) {
 				<div>
 					<small>Big sends</small>
 					<ol>
-						{bigSends(w).map((c) => (
+						{w.topSends.map((c) => (
 							<li key={c.ascentId}>
 								<b className="grade">{c.grade}</b> {splitName(c.route)[0]}
 							</li>
