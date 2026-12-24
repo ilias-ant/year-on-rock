@@ -63,7 +63,7 @@ export function Setup({ onChanged }: { onChanged: () => void }) {
 					</div>
 					<div className="option">
 						<h2>Just looking?</h2>
-						<p>Try it with an invented climber's year.</p>
+						<p>Try it with a made-up climber's year.</p>
 						<button className="btn btn--ghost" disabled={!!busy} onClick={() => run('Loading', loadDemo)}>
 							Load demo data
 						</button>

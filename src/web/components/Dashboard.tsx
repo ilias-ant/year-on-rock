@@ -10,17 +10,31 @@ import { ScrollNudge } from './ScrollNudge.tsx';
 import { SlideFrame, saveSlideImage } from './SlideFrame.tsx';
 import { Story } from './Story.tsx';
 
-function Tile({ slide, index, onOpen }: { slide: SlideDef; index: number; onOpen: (i: number) => void }) {
-	const [ref, seen] = useInView<HTMLButtonElement>();
+function Tile({ slide, index, onOpen, fileName }: { slide: SlideDef; index: number; onOpen: (i: number) => void; fileName: string }) {
+	const [ref, seen] = useInView<HTMLDivElement>();
+	const [saving, setSaving] = useState(false);
+	const save = async () => {
+		setSaving(true);
+		await saveSlideImage(ref.current, fileName);
+		setSaving(false);
+	};
 	return (
-		<button ref={ref} className="tile" onClick={() => onOpen(index)} aria-label={`Open ${slide.label} in story mode`}>
-			<SlideFrame slide={slide} active={seen} />
-			<span className="tile__label">
-				<Tape tilt={index % 2 ? 1.5 : -1.5}>
-					{String(index + 1).padStart(2, '0')} · {slide.label}
-				</Tape>
-			</span>
-		</button>
+		<div ref={ref} className="tile">
+			<button className="tile__open" onClick={() => onOpen(index)} aria-label={`Open ${slide.label} in story mode`}>
+				<SlideFrame slide={slide} active={seen} />
+				<span className="tile__label">
+					<Tape tilt={index % 2 ? 1.5 : -1.5}>
+						{String(index + 1).padStart(2, '0')} · {slide.label}
+					</Tape>
+				</span>
+			</button>
+			{/* A sibling of the open button, not inside it: buttons can't nest. */}
+			<button className="tile__save" onClick={save} disabled={saving} aria-label={`Save ${slide.label} as an image`} title="Save image">
+				<svg viewBox="0 0 16 16" aria-hidden="true">
+					<path d="M8 2v8m-3.5-3.5L8 10l3.5-3.5M3 13.5h10" />
+				</svg>
+			</button>
+		</div>
 	);
 }
 
@@ -97,7 +111,7 @@ export function Dashboard({
 				<h2 className="chalk-text section-title">Your cards</h2>
 				<div className="tiles">
 					{slides.slice(0, -1).map((s, i) => (
-						<Tile key={`${w.year}-${s.id}`} slide={s} index={i} onOpen={setOpen} />
+						<Tile key={`${w.year}-${s.id}`} slide={s} index={i} onOpen={setOpen} fileName={`year-on-rock-${w.year}-${s.id}.png`} />
 					))}
 				</div>
 			</section>

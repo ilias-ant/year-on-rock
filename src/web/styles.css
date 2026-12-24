@@ -129,7 +129,8 @@ button {
 	cursor: progress;
 }
 .btn:focus-visible,
-.tile:focus-visible,
+.tile__open:focus-visible,
+.tile__save:focus-visible,
 .icon-btn:focus-visible,
 .years button:focus-visible,
 .data-menu summary:focus-visible {
@@ -740,12 +741,61 @@ code {
 	gap: 1.75rem 1.25rem;
 }
 .tile {
+	position: relative;
+	transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+/* Buttons shrink to their content; stretch it so the card fills the column as before. */
+.tile__open {
 	all: unset;
+	box-sizing: border-box;
+	width: 100%;
 	cursor: pointer;
 	display: grid;
 	justify-items: start;
 	gap: 0.7rem;
-	transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+/* Save: a small chalk arrow in the card's top corner, quiet until the card is hovered or focused. */
+.tile__save {
+	all: unset;
+	position: absolute;
+	top: 0.5rem;
+	right: 0.5rem;
+	display: grid;
+	place-items: center;
+	width: 1.9rem;
+	height: 1.9rem;
+	border-radius: 50%;
+	background: rgb(0 0 0 / 0.35);
+	color: var(--chalk);
+	cursor: pointer;
+	opacity: 0.6;
+	transition: opacity 0.2s, background 0.2s;
+}
+.tile__save svg {
+	width: 0.95rem;
+	height: 0.95rem;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 1.8;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+.tile:hover .tile__save,
+.tile__save:focus-visible {
+	opacity: 1;
+}
+.tile__save:hover {
+	background: rgb(0 0 0 / 0.6);
+}
+.tile__save:disabled {
+	cursor: progress;
+	opacity: 0.35;
+}
+/* Touch screens have no hover: keep it fully visible. */
+@media (hover: none) {
+	.tile__save {
+		opacity: 0.85;
+	}
 }
 .tile:nth-child(3n + 1) {
 	--lean: -0.6deg;
