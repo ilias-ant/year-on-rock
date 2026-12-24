@@ -20,12 +20,18 @@ export function MonthBars({ months, peak }: { months: YearReview['months']; peak
 	);
 }
 
-/** Twelve tiny month grids; a dot for each climbing day, bigger for bigger days. */
+/**
+ * Twelve tiny month grids; a dot for each climbing day, brighter for bigger days.
+ * Accent dots are days with at least one send, white dots days out without one.
+ */
 export function YearCalendar({ year, calendar }: { year: number; calendar: YearReview['calendar'] }) {
 	const byDate = new Map(calendar.map((c) => [c.date, c]));
 	const max = Math.max(1, ...calendar.map((c) => c.ascents));
+	const sendDays = calendar.filter((c) => c.sends > 0).length;
+	const plainDays = calendar.length - sendDays;
 	return (
-		<div className="year-cal" role="img" aria-label={`${calendar.length} climbing days in ${year}`}>
+		<>
+		<div className="year-cal" role="img" aria-label={`${calendar.length} climbing ${calendar.length === 1 ? 'day' : 'days'} in ${year}, ${sendDays} with a send`}>
 			{Array.from({ length: 12 }, (_, m) => {
 				const first = new Date(Date.UTC(year, m, 1));
 				const offset = (first.getUTCDay() + 6) % 7;
@@ -45,7 +51,7 @@ export function YearCalendar({ year, calendar }: { year: number; calendar: YearR
 										key={iso}
 										className={hit ? `year-cal__day is-on pop${hit.sends ? ' has-send' : ''}` : 'year-cal__day'}
 										style={hit ? { ...delay(m, 0.08, 0.2), opacity: 0.55 + 0.45 * (hit.ascents / max) } : undefined}
-										title={hit ? `${day(iso)}: ${hit.ascents} logged` : undefined}
+										title={hit ? `${day(iso)}: ${hit.ascents} logged, ${hit.sends ? `${hit.sends} sent` : 'no sends'}` : undefined}
 									/>
 								);
 							})}
@@ -54,6 +60,19 @@ export function YearCalendar({ year, calendar }: { year: number; calendar: YearR
 				);
 			})}
 		</div>
+		<ul className="legend year-cal__legend" aria-hidden="true">
+			{sendDays > 0 && (
+				<li>
+					<i className="year-cal__key has-send" /> sent something
+				</li>
+			)}
+			{plainDays > 0 && (
+				<li>
+					<i className="year-cal__key" /> climbed, no send
+				</li>
+			)}
+		</ul>
+		</>
 	);
 }
 

@@ -1435,17 +1435,30 @@ code {
 	aspect-ratio: 1;
 	border-radius: 50%;
 }
+/* Dots are painted as radial gradients rather than clipped by border-radius:
+   WebKit's image export drops the rounding on filtered elements, so iPhone saves came out square. */
+.year-cal__day,
+.year-cal__key {
+	--dot: color-mix(in srgb, var(--chalk) 14%, transparent);
+	background: radial-gradient(circle closest-side, var(--dot) 94%, transparent 100%) !important;
+}
 .year-cal__day {
-	background: color-mix(in srgb, var(--chalk) 14%, transparent);
 	transform: scale(0.45);
 }
 .year-cal__day.is-on {
-	background: var(--chalk);
+	--dot: var(--chalk);
 	transform: scale(1.15);
 	filter: url(#chalk-soft);
 }
-.year-cal__day.is-on.has-send {
-	background: var(--accent);
+.year-cal__day.is-on.has-send,
+.year-cal__key.has-send {
+	--dot: var(--accent);
+}
+.year-cal__legend {
+	margin-top: 0;
+}
+.year-cal__key {
+	--dot: var(--chalk);
 }
 
 /* Month bars: chalk strokes on the wall */
@@ -1697,37 +1710,46 @@ code {
 	white-space: nowrap;
 }
 .summary__stat small,
-.summary__lists small {
+.summary__sends small {
 	font-size: 3.8cqw;
 	font-weight: 700;
 	text-transform: uppercase;
 	letter-spacing: 0.12em;
 	color: var(--chalk-dim);
 }
-.summary__lists {
+/* The year's hardest sends get the card's full width: grades in one column, names with room to breathe. */
+.summary__sends {
+	margin-top: 1cqw;
+	margin-bottom: 4cqw;
+}
+.summary__sends ol {
 	display: grid;
-	grid-template-columns: 1fr 1fr;
-	gap: 4cqw;
-	margin-top: 2cqw;
+	grid-template-columns: max-content minmax(0, 1fr);
+	align-items: baseline;
+	gap: 1.6cqw 4cqw;
+	/* Three rows tall even with fewer sends, so the card's layout never shifts. */
+	grid-template-rows: repeat(3, 8.4cqw);
+	margin: 2cqw 0 0;
+	padding: 0;
+	list-style: none;
 }
-.summary__lists > div {
-	min-width: 0;
+.summary__sends li {
+	display: contents;
 }
-.summary__lists ol {
-	padding-left: 5cqw;
-	margin-top: 1.5cqw;
+.summary__sends b {
+	font-family: var(--display);
+	font-weight: 400;
+	font-size: 8cqw;
+	line-height: 1;
+	color: var(--accent);
+}
+.summary__sends span {
+	font-size: 6.2cqw;
 	font-weight: 600;
-	font-size: 4.8cqw;
-	line-height: 1.35;
-	min-height: calc(3 * 1.35em);
-}
-.summary__lists li {
+	line-height: 1.2;
 	white-space: nowrap;
 	overflow: hidden;
 	text-overflow: ellipsis;
-}
-.summary__lists b {
-	color: var(--accent);
 }
 .summary__foot {
 	margin-top: auto;

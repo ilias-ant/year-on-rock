@@ -683,7 +683,7 @@ export function Summary({ w }: { w: YearReview }) {
 			<div className="summary__grid">
 				{[
 					[noun(t.days, 'Day'), fmt(t.days)],
-					[noun(t.ascents, 'Log'), fmt(t.ascents)],
+					[noun(t.sends, 'Send'), fmt(t.sends)],
 					[noun(Math.round(t.metres), 'Metre'), fmt(t.metres)],
 					[noun(t.crags, 'Crag'), fmt(t.crags)],
 					['Hardest', w.hardest?.grade ?? '–'],
@@ -695,25 +695,16 @@ export function Summary({ w }: { w: YearReview }) {
 					</div>
 				))}
 			</div>
-			<div className="summary__lists rise" style={d(0.8)}>
-				<div>
-					<small>Top crags</small>
-					<ol>
-						{w.topCrags.slice(0, 3).map((c) => (
-							<li key={c.name}>{c.name}</li>
-						))}
-					</ol>
-				</div>
-				<div>
-					<small>Big sends</small>
-					<ol>
-						{w.topSends.map((c) => (
-							<li key={c.ascentId}>
-								<b className="grade">{c.grade}</b> {splitName(c.route)[0]}
-							</li>
-						))}
-					</ol>
-				</div>
+			<div className="summary__sends rise" style={d(0.8)}>
+				<small>Big sends</small>
+				<ol>
+					{w.topSends.map((c) => (
+						<li key={c.ascentId}>
+							<b className="grade">{c.grade}</b>
+							<span>{splitName(c.route)[0]}</span>
+						</li>
+					))}
+				</ol>
 			</div>
 			<div className="summary__foot rise" style={d(1)}>
 				<Tally n={Math.min(t.days, 30)} max={30} className="summary__tally" />
