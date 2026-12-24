@@ -1,6 +1,6 @@
 import { useLayoutEffect } from 'react';
 import { importCsv, loadDemo } from '../data/sources.ts';
-import { RockFace, Tape } from './chalk.tsx';
+import { RockFace } from './chalk.tsx';
 import { ClippingPhoto } from './Gear.tsx';
 import { CsvButton, KeyForm, useDataActions } from './DataMenu.tsx';
 
@@ -16,7 +16,6 @@ export function Setup({ onChanged }: { onChanged: () => void }) {
 			<div className="setup__inner">
 				<div className="setup__hero">
 					<div className="setup__intro">
-						<Tape tilt={-3}>Year on Rock</Tape>
 						<h1 className="chalk-text setup__title">
 							Your year
 							<br />

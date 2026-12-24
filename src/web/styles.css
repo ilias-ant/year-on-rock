@@ -295,10 +295,10 @@ button {
 		right: 3vw;
 		top: 7vh;
 	}
-	/* Sized from the title (same formula as .setup__title) plus the tape above it, so the photo always ends above the slogan. */
+	/* Sized from the title (same formula as .setup__title) and the top padding, so the photo always ends above the slogan. */
 	.setup__art {
 		position: absolute;
-		width: min(27vw, calc(1.45 * clamp(2.6rem, min(11vw, 34vh - 8.6rem), 8.5rem) + 2.6rem));
+		width: min(27vw, calc(1.5 * clamp(2.6rem, min(11vw, 34vh - 8.6rem), 8.5rem) + 3.5vh));
 		right: 2vw;
 		top: 2vh;
 	}
@@ -323,7 +323,7 @@ button {
 		top: 1.5rem;
 	}
 	.setup__art {
-		width: min(34vw, calc(1.45 * clamp(2.6rem, min(11vw, 34vh - 8.6rem), 8.5rem) + 2.6rem));
+		width: min(34vw, calc(1.5 * clamp(2.6rem, min(11vw, 34vh - 8.6rem), 8.5rem) + 3.5vh));
 		right: 0;
 		top: 0.75rem;
 	}
