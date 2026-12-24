@@ -560,8 +560,9 @@ export function buildSlides(w: YearReview): SlideDef[] {
 						<div className="donut-wrap rise" style={d(0.2)}>
 							<Donut segments={w.ticks.map((k) => ({ label: k.label, value: k.count, color: TICK_CHALK[k.kind] }))} />
 							<span className="donut-wrap__center">
-								<b className="chalk-text">{fmt(t.sends)}</b>
-								<small>sends</small>
+								{/* The ring counts every tick, attempts too, so its total is logs, not sends. */}
+								<b className="chalk-text">{fmt(t.ascents)}</b>
+								<small>{t.ascents === 1 ? 'log' : 'logs'}</small>
 							</span>
 						</div>
 						<h2 className="chalk-text headline rise" style={d(0.5)}>{headline}</h2>
