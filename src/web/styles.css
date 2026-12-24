@@ -4,6 +4,55 @@
    one stick of coloured chalk per slide, and climbing tape for grades.
    ───────────────────────────────────────────────────────────── */
 
+/*
+  Stand-ins shaped like the web fonts: Impact, and Arial (Roboto on Android), scaled to the same text width and
+  line metrics, so text wraps the same way before and after a web font arrives and nothing shifts.
+  Ratios measured in Chrome on the landing page's own text; overrides are divided by size-adjust.
+*/
+@font-face {
+	font-family: 'Anton Fallback';
+	src: local('Impact');
+	size-adjust: 93.03%;
+	ascent-override: 126.84%;
+	descent-override: 35.47%;
+	line-gap-override: 0%;
+}
+@font-face {
+	font-family: 'Barlow Fallback';
+	src: local('Arial'), local('ArialMT'), local('Roboto');
+	font-weight: 100 600;
+	size-adjust: 77.22%;
+	ascent-override: 129.5%;
+	descent-override: 25.9%;
+	line-gap-override: 0%;
+}
+@font-face {
+	font-family: 'Barlow Fallback';
+	src: local('Arial Bold'), local('Arial-BoldMT'), local('Roboto Bold');
+	font-weight: 700 900;
+	size-adjust: 66.51%;
+	ascent-override: 150.35%;
+	descent-override: 30.07%;
+	line-gap-override: 0%;
+}
+@font-face {
+	font-family: 'Caveat Slogan Fallback';
+	src: local('Arial'), local('ArialMT'), local('Roboto');
+	font-weight: 600;
+	size-adjust: 77.19%;
+	ascent-override: 124.37%;
+	descent-override: 38.87%;
+	line-gap-override: 0%;
+}
+/* The slogan's handwriting. The build swaps this file for Caveat cut to the slogan's letters. */
+@font-face {
+	font-family: 'Caveat Slogan';
+	font-style: normal;
+	font-display: swap;
+	font-weight: 600;
+	src: url('../../node_modules/@fontsource-variable/caveat/files/caveat-latin-wght-normal.woff2') format('woff2');
+}
+
 :root {
 	--stone: #1b1c1f;
 	--stone-2: #25272b;
@@ -12,10 +61,10 @@
 	--chalk-dim: #c9c4b9;
 	--marker: #1f1c19;
 	--accent: #f6d77a;
-	--display: 'Anton', 'Impact', 'Arial Narrow Bold', sans-serif;
+	--display: 'Anton', 'Anton Fallback', 'Impact', 'Arial Narrow Bold', sans-serif;
 	--hand: 'Caveat Variable', 'Bradley Hand', 'Comic Sans MS', cursive;
 	--marker-font: 'Permanent Marker', 'Marker Felt', 'Comic Sans MS', cursive;
-	--body: 'Barlow Condensed', 'Arial Narrow', system-ui, sans-serif;
+	--body: 'Barlow Condensed', 'Barlow Fallback', 'Arial Narrow', system-ui, sans-serif;
 	color-scheme: dark;
 }
 
@@ -349,8 +398,7 @@ button {
 	text-transform: uppercase;
 }
 .setup__slogan {
-	/* The build adds "Caveat Slogan": Caveat cut to this line's letters (scripts/prerender.mjs). */
-	font-family: 'Caveat Slogan', var(--hand);
+	font-family: 'Caveat Slogan', 'Caveat Slogan Fallback', cursive;
 	text-wrap: balance;
 	margin: 0 0 clamp(0.5rem, 1.6vh, 1rem);
 	font-size: clamp(1.4rem, min(3.4vw, 4.4vh), 2.6rem);
