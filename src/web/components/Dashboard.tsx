@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState, type RefObject } from 'react';
 import type { Status } from '../../shared/types.ts';
 import type { YearReview } from '../../shared/yearReview.ts';
 import { fmt, plural, useInView } from '../lib.ts';
@@ -10,14 +10,25 @@ import { ScrollNudge } from './ScrollNudge.tsx';
 import { SlideFrame, saveSlideImage } from './SlideFrame.tsx';
 import { Story } from './Story.tsx';
 
-function Tile({ slide, index, onOpen, fileName }: { slide: SlideDef; index: number; onOpen: (i: number) => void; fileName: string }) {
-	const [ref, seen] = useInView<HTMLDivElement>();
+/** A small download arrow in a card's corner. It saves the card inside `target` as a 1080×1920 PNG. */
+function SaveButton({ target, fileName, label }: { target: RefObject<HTMLElement | null>; fileName: string; label: string }) {
 	const [saving, setSaving] = useState(false);
 	const save = async () => {
 		setSaving(true);
-		await saveSlideImage(ref.current, fileName);
+		await saveSlideImage(target.current, fileName);
 		setSaving(false);
 	};
+	return (
+		<button className="save-btn" onClick={save} disabled={saving} aria-label={`Save ${label} as an image`} title="Save image">
+			<svg viewBox="0 0 16 16" aria-hidden="true">
+				<path d="M8 2v8m-3.5-3.5L8 10l3.5-3.5M3 13.5h10" />
+			</svg>
+		</button>
+	);
+}
+
+function Tile({ slide, index, onOpen, fileName }: { slide: SlideDef; index: number; onOpen: (i: number) => void; fileName: string }) {
+	const [ref, seen] = useInView<HTMLDivElement>();
 	return (
 		<div ref={ref} className="tile">
 			<button className="tile__open" onClick={() => onOpen(index)} aria-label={`Open ${slide.label} in story mode`}>
@@ -29,11 +40,7 @@ function Tile({ slide, index, onOpen, fileName }: { slide: SlideDef; index: numb
 				</span>
 			</button>
 			{/* A sibling of the open button, not inside it: buttons can't nest. */}
-			<button className="tile__save" onClick={save} disabled={saving} aria-label={`Save ${slide.label} as an image`} title="Save image">
-				<svg viewBox="0 0 16 16" aria-hidden="true">
-					<path d="M8 2v8m-3.5-3.5L8 10l3.5-3.5M3 13.5h10" />
-				</svg>
-			</button>
+			<SaveButton target={ref} fileName={fileName} label={slide.label} />
 		</div>
 	);
 }
@@ -100,10 +107,8 @@ export function Dashboard({
 				<div className="hero__side">
 					<div className="hero__card" ref={summaryRef}>
 						<SlideFrame slide={slides[slides.length - 1]} active />
+						<SaveButton target={summaryRef} fileName={fileName} label={slides[slides.length - 1].label} />
 					</div>
-					<button className="btn btn--ghost btn--sm hero__save" onClick={() => saveSlideImage(summaryRef.current, fileName)}>
-						Save this card
-					</button>
 				</div>
 			</section>
 

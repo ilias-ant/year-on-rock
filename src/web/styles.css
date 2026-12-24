@@ -130,7 +130,7 @@ button {
 }
 .btn:focus-visible,
 .tile__open:focus-visible,
-.tile__save:focus-visible,
+.save-btn:focus-visible,
 .icon-btn:focus-visible,
 .years button:focus-visible,
 .data-menu summary:focus-visible {
@@ -642,6 +642,7 @@ code {
 	gap: 1.75rem;
 }
 .hero__card {
+	position: relative;
 	width: 100%;
 	transform: rotate(2deg);
 	filter: drop-shadow(0 1.5rem 2.5rem rgb(0 0 0 / 0.6));
@@ -754,8 +755,8 @@ code {
 	justify-items: start;
 	gap: 0.7rem;
 }
-/* Save: a small chalk arrow in the card's top corner, quiet until the card is hovered or focused. */
-.tile__save {
+/* Save: a small chalk arrow in a card's top corner, quiet until the card is hovered or focused. */
+.save-btn {
 	all: unset;
 	position: absolute;
 	top: 0.5rem;
@@ -771,7 +772,7 @@ code {
 	opacity: 0.6;
 	transition: opacity 0.2s, background 0.2s;
 }
-.tile__save svg {
+.save-btn svg {
 	width: 0.95rem;
 	height: 0.95rem;
 	fill: none;
@@ -780,20 +781,21 @@ code {
 	stroke-linecap: round;
 	stroke-linejoin: round;
 }
-.tile:hover .tile__save,
-.tile__save:focus-visible {
+.tile:hover .save-btn,
+.hero__card:hover .save-btn,
+.save-btn:focus-visible {
 	opacity: 1;
 }
-.tile__save:hover {
+.save-btn:hover {
 	background: rgb(0 0 0 / 0.6);
 }
-.tile__save:disabled {
+.save-btn:disabled {
 	cursor: progress;
 	opacity: 0.35;
 }
 /* Touch screens have no hover: keep it fully visible. */
 @media (hover: none) {
-	.tile__save {
+	.save-btn {
 		opacity: 0.85;
 	}
 }
