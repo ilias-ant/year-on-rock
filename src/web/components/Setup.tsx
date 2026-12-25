@@ -1,7 +1,7 @@
 import { useLayoutEffect } from 'react';
 import { importCsv, loadDemo } from '../data/sources.ts';
 import { RockFace } from './chalk.tsx';
-import { ClippingPhoto } from './Gear.tsx';
+import { ClippingPhoto, PhotoCredit } from './Gear.tsx';
 import { CsvButton, KeyForm, useDataActions } from './DataMenu.tsx';
 
 export function Setup({ onChanged }: { onChanged: () => void }) {
@@ -83,6 +83,9 @@ export function Setup({ onChanged }: { onChanged: () => void }) {
 						{error}
 					</p>
 				)}
+				<footer>
+					<PhotoCredit />
+				</footer>
 			</div>
 		</main>
 	);
