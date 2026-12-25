@@ -1,8 +1,16 @@
-# Year on Rock
+<p align="center">
+  <img src="docs/logo.png" alt="Year on Rock" width="360" />
+</p>
 
-**Like Spotify Wrapped, but for your climbing year.** Turn your [theCrag](https://www.thecrag.com) or [8a.nu](https://www.8a.nu) logbook into a story, chalked onto stone, that you can share.
+<p align="center">
+  <strong>Like Spotify Wrapped, but for your climbing year.</strong><br />
+  Turn your <a href="https://www.thecrag.com">theCrag</a> or <a href="https://www.8a.nu">8a.nu</a> logbook into a story, chalked onto stone, that you can share.
+</p>
 
-**[Try it →](https://year-on-rock.dark-cherry-4abe.workers.dev)** Free, no sign-up. Your logbook never leaves your browser.
+<p align="center">
+  <a href="https://year-on-rock.dark-cherry-4abe.workers.dev"><strong>Try it →</strong></a><br />
+  <em>Free, no sign-up. Your logbook never leaves your browser.</em>
+</p>
 
 ![The dashboard](docs/screenshots/dashboard.webp)
 
