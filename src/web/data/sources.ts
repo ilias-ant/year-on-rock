@@ -13,7 +13,6 @@ export const forgetKey = () => localStorage.removeItem(KEY_STORAGE);
 
 /** Lets the page's head script skip the landing page for returning visitors, before any JS loads. */
 const HINT_STORAGE = 'year-on-rock:has-logbook';
-export const hasLogbookHint = () => localStorage.getItem(HINT_STORAGE) === '1';
 
 export async function openLogbook(): Promise<Logbook | null> {
 	const book = await loadLogbook();

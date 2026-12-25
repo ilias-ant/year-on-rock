@@ -1,17 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
+import { SHORT_MONTHS } from '../shared/yearReview.ts';
 
 export const fmt = (n: number) => Math.round(n).toLocaleString('en');
 
-const MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-export const monthShort = (m: number) => MONTH_SHORT[m];
+export const monthShort = (m: number) => SHORT_MONTHS[m];
 
 /** `2026-05-20` → `20 May`; with the year → `20 May 2026`. */
 export function day(iso: string, withYear = false): string {
 	const [y, m, d] = iso.split('-').map(Number);
-	return `${d} ${MONTH_SHORT[m - 1]}${withYear ? ` ${y}` : ''}`;
+	return `${d} ${SHORT_MONTHS[m - 1]}${withYear ? ` ${y}` : ''}`;
 }
 
-/** theCrag route names are often bilingual: `Kiklopes/Κύκλωπες` → ['Kiklopes', 'Κύκλωπες']. */
+/** theCrag route names are often bilingual: `Goat Roof/Κατσίκα` → ['Goat Roof', 'Κατσίκα']. */
 export function splitName(name: string): [string, string | null] {
 	const parts = name.split('/').map((s) => s.trim()).filter(Boolean);
 	return parts.length === 2 ? [parts[0], parts[1]] : [name, null];

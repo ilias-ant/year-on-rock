@@ -62,7 +62,8 @@ export function demoLogbook(year = new Date().getUTCFullYear()): Logbook {
 		const r = routes.get(routeId)!;
 		const place = CRAGS[cragKey];
 		const discipline = routeId.includes('-boulder-') ? 'boulder' : 'sport';
-		const score = gradeScore(r.grade, discipline);
+		// Every demo grade is on theCrag's ladders, so it always has a score.
+		const score = gradeScore(r.grade, discipline)!;
 		ascents.push({
 			id: `demo-${++n}`,
 			date,
@@ -84,7 +85,7 @@ export function demoLogbook(year = new Date().getUTCFullYear()): Logbook {
 				url: null,
 				tags: [
 					{ category: 'Rock type', name: cragKey === 'trip' ? 'Conglomerate' : 'Limestone' },
-					{ category: 'Steepness', name: (score ?? 0) > 260 ? 'Overhanging' : 'Vertical' },
+					{ category: 'Steepness', name: score > 260 ? 'Overhanging' : 'Vertical' },
 					{ category: 'Aspect', name: pick(['S', 'SW', 'SE', 'W']) }
 				]
 			},

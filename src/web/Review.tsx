@@ -1,5 +1,5 @@
 /** The dashboard side of the app, split from the landing page: charts, cards, and the image exporter. */
-import { useMemo, type ReactNode } from 'react';
+import { useMemo } from 'react';
 import type { Logbook, Status } from '../shared/types.ts';
 import { availableYears, computeYearReview, defaultYear } from '../shared/yearReview.ts';
 import { Dashboard } from './components/Dashboard.tsx';
@@ -13,25 +13,22 @@ const statusOf = (book: Logbook): Status => ({
 	hasSavedKey: savedKey() != null
 });
 
+/** Only rendered for a logbook with ascents, and every ascent has a date, so there is always a year. */
 export default function Review({
 	book,
 	year,
 	onYear,
-	onChanged,
-	fallback
+	onChanged
 }: {
 	book: Logbook;
 	year: number | undefined;
 	onYear: (y: number) => void;
 	onChanged: () => void;
-	fallback: ReactNode;
 }) {
 	const status = useMemo(() => statusOf(book), [book]);
 	const review = useMemo(() => {
-		const y = year && status.years.includes(year) ? year : defaultYear(book.ascents);
-		return y == null ? null : computeYearReview(book.ascents, book.profile, y);
+		const y = year && status.years.includes(year) ? year : defaultYear(book.ascents)!;
+		return computeYearReview(book.ascents, book.profile, y);
 	}, [book, status, year]);
-	// Every ascent undated: nothing to review, so offer the data controls again.
-	if (!review) return fallback;
 	return <Dashboard w={review} status={status} onYear={onYear} onChanged={onChanged} />;
 }

@@ -1,19 +1,8 @@
-/** A figure-eight on a bight and a boar's-hair brush: a photo of real gear, laid on the rock. */
 import clipping180 from '../assets/clipping-180.webp';
 import clipping280 from '../assets/clipping-280.webp';
 import clipping400 from '../assets/clipping-400.webp';
 import clipping540 from '../assets/clipping-540.webp';
 import clippingPhoto from '../assets/clipping.webp';
-import gearPhoto from '../assets/gear.webp';
-
-/** The shadow sits on the wrapper so the image's edge fade doesn't clip it into a box. */
-export function RopeAndBrush({ className = '' }: { className?: string }) {
-	return (
-		<div className={className} aria-hidden="true">
-			<img src={gearPhoto} alt="" width={1000} height={496} decoding="async" />
-		</div>
-	);
-}
 
 const CLIPPING_SRCSET = `${clipping180} 180w, ${clipping280} 280w, ${clipping400} 400w, ${clipping540} 540w, ${clippingPhoto} 700w`;
 // The photo's CSS widths (styles.css, .setup__art), so the browser picks the smallest file that's sharp.

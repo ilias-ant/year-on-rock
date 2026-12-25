@@ -2,7 +2,7 @@
  * theCrag universal grade scores, captured 2026-11-10 from `POST https://www.thecrag.com/api/grade`
  * (one request per grade, API-key authenticated, paced). `score` is the same value the logbook API
  * returns as an ascent's `gradeScore`. Systems: AU (Australian Ewbanks), FR (French sport), YDS,
- * FB (Fontainebleau bouldering) and V (Hueco; theCrag code BLDV). See `thecragScale.ts` (#441, #444, #445).
+ * FB (Fontainebleau bouldering) and V (Hueco; theCrag code BLDV).
  */
 
 export type ScoredLadder = readonly (readonly [grade: string, score: number])[];

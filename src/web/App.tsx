@@ -47,17 +47,16 @@ export function App({ hinted }: { hinted: boolean }) {
 
 	if (error) return <p className="error error--page">{error}</p>;
 	if (book === undefined) return <div className="loading" aria-label="Loading" />;
-	// Page-level chalk filters, for chalk text outside the slides.
-	const setup = <Setup onChanged={load} />;
 	return (
 		<>
+			{/* Page-level chalk filters, for chalk text outside the slides. */}
 			<ChalkDefs />
 			{book?.ascents.length ? (
 				<Suspense fallback={<div className="loading" aria-label="Loading" />}>
-					<Review book={book} year={year} onYear={pickYear} onChanged={load} fallback={setup} />
+					<Review book={book} year={year} onYear={pickYear} onChanged={load} />
 				</Suspense>
 			) : (
-				setup
+				<Setup onChanged={load} />
 			)}
 		</>
 	);

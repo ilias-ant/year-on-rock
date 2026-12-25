@@ -77,7 +77,7 @@ export function YearCalendar({ year, calendar }: { year: number; calendar: YearR
 }
 
 export function Donut({ segments }: { segments: { label: string; value: number; color: string }[] }) {
-	const total = segments.reduce((s, x) => s + x.value, 0) || 1;
+	const total = segments.reduce((s, x) => s + x.value, 0);
 	const r = 40;
 	const c = 2 * Math.PI * r;
 	let acc = 0;
@@ -124,7 +124,7 @@ export function Pyramid({ rows, limit = 8 }: { rows: YearReview['pyramid'][numbe
 							style={{
 								...delay(shown.length - i, 0.07),
 								width: `${Math.max(8, (r.count / max) * 100)}%`,
-								background: BAND_COLORS[(r.band ?? 1) - 1]
+								background: BAND_COLORS[r.band - 1]
 							}}
 						>
 							{r.firstGo > 0 && (

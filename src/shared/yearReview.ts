@@ -139,7 +139,7 @@ export interface YearReview {
 	} | null;
 	pyramid: {
 		discipline: Discipline;
-		rows: { grade: string; score: number; band: number | null; count: number; firstGo: number }[];
+		rows: { grade: string; score: number; band: number; count: number; firstGo: number }[];
 	}[];
 	months: { month: number; ascents: number; sends: number; days: number; hardestScore: number | null }[];
 	peakMonth: number | null;
@@ -191,7 +191,8 @@ export interface YearReview {
 }
 
 const DAY = 86_400_000;
-const EL_CAP_M = 900;
+/** El Capitan's height, the yardstick for metres climbed. */
+export const EL_CAP_M = 900;
 
 const dayIndex = (d: string) => Date.parse(`${d}T00:00:00Z`) / DAY;
 const weekday = (d: string) => (new Date(`${d}T00:00:00Z`).getUTCDay() + 6) % 7; // Mon=0
@@ -199,6 +200,28 @@ const count = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
 const byCount = <T>(m: Map<T, number>) => [...m.entries()].sort((a, b) => b[1] - a[1]);
 const inc = <K>(m: Map<K, number>, k: K, by = 1) => m.set(k, (m.get(k) ?? 0) + by);
 const tries = (a: Ascent) => a.tries ?? 1;
+const daysOf = (list: Ascent[]) => new Set(list.map((a) => a.date)).size;
+const metresOf = (list: Ascent[]) => list.reduce((s, a) => s + (a.route.heightM ?? 0), 0);
+const chronological = (a: Ascent, b: Ascent) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id);
+const push = <K, T>(m: Map<K, T[]>, k: K, item: T) => {
+	const list = m.get(k);
+	if (list) list.push(item);
+	else m.set(k, [item]);
+	return m;
+};
+const groupBy = <K, T>(list: T[], key: (item: T) => K) => list.reduce((m, item) => push(m, key(item), item), new Map<K, T[]>());
+/** The first item for each key, in order. */
+function uniqueBy<T>(list: T[], key: (item: T) => string): T[] {
+	const seen = new Set<string>();
+	return list.filter((item) => {
+		const k = key(item);
+		if (seen.has(k)) return false;
+		seen.add(k);
+		return true;
+	});
+}
+/** The most frequent value; ties go to whichever appeared first. */
+const mostCommon = <T>(values: T[]) => byCount(values.reduce((m, v) => inc(m, v), new Map<T, number>()))[0]?.[0];
 const isWorking = (a: Ascent) => !a.isSend;
 const FIRST_GO = new Set<TickKind>(['onsight', 'flash']);
 
@@ -281,10 +304,9 @@ function streakAndBreak(days: string[]) {
 
 function choosePersonality(w: Omit<YearReview, 'personality' | 'facts'>): Personality {
 	const t = w.totals;
-	const share = (kinds: TickKind[]) =>
-		t.ascents ? w.ticks.filter((k) => kinds.includes(k.kind)).reduce((s, k) => s + k.count, 0) / t.ascents : 0;
 	const working = t.ascents ? t.attempts / t.ascents : 0;
-	const firstGo = t.sends ? share(['onsight', 'flash']) * (t.ascents / t.sends) : 0;
+	const firstGoSends = w.ticks.filter((k) => FIRST_GO.has(k.kind)).reduce((s, k) => s + k.count, 0);
+	const firstGo = t.sends ? firstGoSends / t.sends : 0;
 	const topCragShare = t.days && w.topCrags[0] ? w.topCrags[0].days / t.days : 0;
 	const perDay = t.days ? t.ascents / t.days : 0;
 	const disc = (d: Discipline) => (t.ascents ? (w.disciplines.find((x) => x.discipline === d)?.count ?? 0) / t.ascents : 0);
@@ -368,9 +390,9 @@ function choosePersonality(w: Omit<YearReview, 'personality' | 'facts'>): Person
 export const FACT_COUNT = 6;
 
 const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
-const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+export const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const shortDay = (iso: string) => `${Number(iso.slice(8, 10))} ${SHORT_MONTHS[Number(iso.slice(5, 7)) - 1]}`;
-/** Bilingual theCrag names (`Kiklopes/Κύκλωπες`) read better as their first half in a sentence. */
+/** Bilingual theCrag names (`Goat Roof/Κατσίκα`) read better as their first half in a sentence. */
 const routeName = (name: string) => name.split('/')[0].trim() || name;
 
 /**
@@ -391,7 +413,8 @@ function buildFacts(w: Omit<YearReview, 'facts'>): string[] {
 				: `You climbed ${Math.round(t.metres).toLocaleString('en')} metres, ${Math.round(caps * 100)}% of the way up El Capitan.`
 		);
 	}
-	if (w.hardest && w.previous?.hardest && (w.hardest.score ?? 0) > (w.previous.hardest.score ?? 0))
+	// Hardest sends always carry a score: unscored sends never compete for hardest.
+	if (w.hardest && w.previous?.hardest && w.hardest.score! > w.previous.hardest.score!)
 		highlights.push(`New high point: ${w.hardest.grade}, up from ${w.previous.hardest.grade} in ${w.previous.year}.`);
 	if (w.previous && w.previous.days > 0 && t.days !== w.previous.days) {
 		const delta = t.days - w.previous.days;
@@ -435,145 +458,114 @@ export const MONTHS = [
 	'December'
 ];
 
-export function computeYearReview(all: Ascent[], profile: Profile | null, year: number): YearReview {
-	const inYear = (a: Ascent) => a.date.startsWith(`${year}-`);
-	const ascents = all.filter(inYear).sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
-	const before = all.filter((a) => a.date < `${year}-01-01`);
-	const sends = ascents.filter((a) => a.isSend);
-	const days = [...new Set(ascents.map((a) => a.date))];
-	const metresOf = (list: Ascent[]) => list.reduce((s, a) => s + (a.route.heightM ?? 0), 0);
+type CragStat = { first: Ascent; days: Set<string>; ascents: number; sends: number };
+type Tally = { name: string; days: Set<string>; ascents: number };
 
-	// Places and people
-	const cragKey = (a: Ascent) => a.crag?.id ?? a.crag?.name ?? null;
-	const seenCrags = new Set(before.map(cragKey).filter(Boolean));
-	const seenCountries = new Set(before.map((a) => a.country).filter(Boolean));
-	const cragStats = new Map<string, { a: Ascent; days: Set<string>; ascents: number; sends: number }>();
-	const sectors = new Set<string>();
-	const countryStats = new Map<string, { days: Set<string>; ascents: number }>();
-	const partnerStats = new Map<string, { name: string; days: Set<string>; ascents: number }>();
+const cragKey = (a: Ascent) => a.crag?.id ?? a.crag?.name ?? null;
+
+/** Days, logs, and sends per crag, keyed by crag id (or name, for CSV imports). */
+function cragStats(ascents: Ascent[]): Map<string, CragStat> {
+	const stats = new Map<string, CragStat>();
 	for (const a of ascents) {
 		const key = cragKey(a);
-		if (key) {
-			const c = cragStats.get(key) ?? { a, days: new Set(), ascents: 0, sends: 0 };
-			c.days.add(a.date);
-			c.ascents++;
-			if (a.isSend) c.sends++;
-			cragStats.set(key, c);
-		}
-		if (a.sector) sectors.add(`${key}/${a.sector.id ?? a.sector.name}`);
-		if (a.country) {
-			const c = countryStats.get(a.country) ?? { days: new Set(), ascents: 0 };
-			c.days.add(a.date);
-			c.ascents++;
-			countryStats.set(a.country, c);
-		}
-		for (const p of a.partners) {
-			const c = partnerStats.get(p.toLowerCase()) ?? { name: p, days: new Set(), ascents: 0 };
-			c.days.add(a.date);
-			c.ascents++;
-			partnerStats.set(p.toLowerCase(), c);
+		if (!key) continue;
+		const c = stats.get(key) ?? { first: a, days: new Set(), ascents: 0, sends: 0 };
+		c.days.add(a.date);
+		c.ascents++;
+		if (a.isSend) c.sends++;
+		stats.set(key, c);
+	}
+	return stats;
+}
+
+/** Days and logs per name (a country, a partner). `caseless` merges names that differ only in case. */
+function tallyBy(ascents: Ascent[], names: (a: Ascent) => (string | null)[], caseless = false): Map<string, Tally> {
+	const stats = new Map<string, Tally>();
+	for (const a of ascents) {
+		for (const name of names(a)) {
+			if (!name) continue;
+			const key = caseless ? name.toLowerCase() : name;
+			const t = stats.get(key) ?? { name, days: new Set(), ascents: 0 };
+			t.days.add(a.date);
+			t.ascents++;
+			stats.set(key, t);
 		}
 	}
-	const topCrags = [...cragStats.entries()]
-		.map(([key, c]) => ({
-			name: c.a.crag!.name,
-			country: c.a.country,
-			url: c.a.crag!.url,
-			days: c.days.size,
-			ascents: c.ascents,
-			sends: c.sends,
-			isNew: before.length > 0 && !seenCrags.has(key)
-		}))
-		.sort((a, b) => b.days - a.days || b.ascents - a.ascents)
-		.slice(0, 5);
+	return stats;
+}
 
-	// Home is the most-visited crag with coordinates; trips are runs of days far from it.
-	const located = [...cragStats.values()]
-		.filter((c) => c.a.crag?.lat != null)
-		.sort((a, b) => b.days.size - a.days.size);
-	const homeCrag = located[0]?.a.crag;
+const busiestFirst = <T extends { days: number; ascents: number }>(a: T, b: T) => b.days - a.days || b.ascents - a.ascents;
+
+/**
+ * Home is the most-visited crag with coordinates. Trips are runs of days 150 km or more from it,
+ * with gaps of up to four days; the farthest crag is measured from home too.
+ */
+function homeAndTrips(ascents: Ascent[], crags: Map<string, CragStat>) {
+	const located = [...crags.values()].filter((c) => c.first.crag?.lat != null).sort((a, b) => b.days.size - a.days.size);
+	const homeCrag = located[0]?.first.crag;
 	const home = homeCrag ? { name: homeCrag.name, lat: homeCrag.lat!, lon: homeCrag.lon! } : null;
 	const trips: YearReview['trips'] = [];
 	let farthest: YearReview['farthest'] = null;
-	if (home) {
-		const awayDays = new Map<string, Ascent[]>();
-		for (const a of ascents) {
-			if (a.crag?.lat == null || a.crag.lon == null) continue;
-			const d = km(home, { lat: a.crag.lat, lon: a.crag.lon });
-			if (!farthest || d > farthest.km) farthest = { name: a.crag.name, country: a.country, km: Math.round(d) };
-			if (d >= 150) awayDays.set(a.date, [...(awayDays.get(a.date) ?? []), a]);
-		}
-		const sortedAway = [...awayDays.keys()].sort();
-		let run: string[] = [];
-		const flush = () => {
-			if (!run.length) return;
-			const list = run.flatMap((d) => awayDays.get(d)!);
-			const names = byCount(list.reduce((m, a) => inc(m, a.crag!.name), new Map<string, number>()));
-			const countries = byCount(list.reduce((m, a) => inc(m, a.country ?? ''), new Map<string, number>()));
-			const lead = list.find((a) => a.crag!.name === names[0][0])!;
-			trips.push({
-				name: names[0][0],
-				country: countries[0][0] || null,
-				from: run[0],
-				to: run[run.length - 1],
-				days: run.length,
-				ascents: list.length,
-				km: Math.round(km(home, { lat: lead.crag!.lat!, lon: lead.crag!.lon! }))
-			});
-			run = [];
-		};
-		for (const d of sortedAway) {
-			if (run.length && dayIndex(d) - dayIndex(run[run.length - 1]) > 4) flush();
-			run.push(d);
-		}
-		flush();
-		trips.sort((a, b) => b.days - a.days || b.km - a.km);
-	}
+	if (!home) return { located, home, trips, farthest };
 
-	// Ticks and disciplines
-	const tickCounts = new Map<TickKind, number>();
-	const discCounts = new Map<Discipline, number>();
+	const awayDays = new Map<string, Ascent[]>();
 	for (const a of ascents) {
-		inc(tickCounts, a.kind);
-		inc(discCounts, a.route.discipline);
+		if (a.crag?.lat == null || a.crag.lon == null) continue;
+		const d = km(home, { lat: a.crag.lat, lon: a.crag.lon });
+		if (!farthest || d > farthest.km) farthest = { name: a.crag.name, country: a.country, km: Math.round(d) };
+		if (d >= 150) push(awayDays, a.date, a);
 	}
+	const toTrip = (run: string[]) => {
+		const list = run.flatMap((d) => awayDays.get(d)!);
+		const name = mostCommon(list.map((a) => a.crag!.name))!;
+		const lead = list.find((a) => a.crag!.name === name)!.crag!;
+		return {
+			name,
+			country: mostCommon(list.map((a) => a.country ?? '')) || null,
+			from: run[0],
+			to: run[run.length - 1],
+			days: run.length,
+			ascents: list.length,
+			km: Math.round(km(home, { lat: lead.lat!, lon: lead.lon! }))
+		};
+	};
+	let run: string[] = [];
+	for (const d of [...awayDays.keys()].sort()) {
+		if (run.length && dayIndex(d) - dayIndex(run[run.length - 1]) > 4) {
+			trips.push(toTrip(run));
+			run = [];
+		}
+		run.push(d);
+	}
+	if (run.length) trips.push(toTrip(run));
+	trips.sort((a, b) => b.days - a.days || b.km - a.km);
+	return { located, home, trips, farthest };
+}
 
-	// Hardest climbs. The headline compares like with like: the discipline you logged most.
-	const primary = byCount(discCounts)[0]?.[0] ?? 'sport';
-	const hardestByDiscipline = (['sport', 'trad', 'boulder', 'other'] as Discipline[])
-		.map((d) => hardestOf(sends.filter((a) => a.route.discipline === d)))
-		.filter((a): a is Ascent => a != null)
-		.sort(harder)
-		.map(toRef);
-
-	const routesSeen = new Set<string>();
-	const topSends = sends
-		.filter((a) => a.route.score != null)
-		.sort(harder)
-		.filter((a) => !routesSeen.has(a.route.id) && !!routesSeen.add(a.route.id))
-		.slice(0, 3)
-		.map(toRef);
-
-	// Project of the year: the sent route that took the most sessions, counting earlier years.
-	const byRoute = new Map<string, Ascent[]>();
-	for (const a of all) byRoute.set(a.route.id, [...(byRoute.get(a.route.id) ?? []), a]);
+/**
+ * Project of the year: the route sent this year (for the first time) that took the most sessions,
+ * counting earlier years. Unfinished business: the most-worked route still unsent by the year's end.
+ */
+function projects(all: Ascent[], year: number) {
+	const inYear = (a: Ascent) => a.date.startsWith(`${year}-`);
+	const yearEnd = `${year}-12-31`;
+	const triesOf = (list: Ascent[]) => list.reduce((s, a) => s + tries(a), 0);
 	let project: YearReview['project'] = null;
 	let unfinished: YearReview['unfinished'] = null;
-	for (const list of byRoute.values()) {
-		const history = [...list].sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
+
+	for (const list of groupBy(all, (a) => a.route.id).values()) {
+		const history = [...list].sort(chronological);
 		const send = history.find((a) => a.isSend && inYear(a));
 		if (send) {
 			// Ignore an earlier send: then this year's tick is a repeat, not a project.
 			if (history.some((a) => a.isSend && a.date < send.date)) continue;
 			const work = history.filter((a) => a.date <= send.date);
-			const sessions = new Set(work.map((a) => a.date)).size;
-			const total = work.reduce((s, a) => s + tries(a), 0);
+			const sessions = daysOf(work);
+			const total = triesOf(work);
 			if (sessions < 2 && total < 3) continue;
 			const better =
 				!project ||
-				(sessions - project.sessions ||
-					total - project.tries ||
-					(send.route.score ?? 0) - (project.climb.score ?? 0)) > 0;
+				(sessions - project.sessions || total - project.tries || (send.route.score ?? 0) - (project.climb.score ?? 0)) > 0;
 			if (better)
 				project = {
 					climb: toRef(send),
@@ -582,74 +574,86 @@ export function computeYearReview(all: Ascent[], profile: Profile | null, year: 
 					firstTried: work[0].date,
 					spannedYears: work[0].date.slice(0, 4) !== String(year)
 				};
-		} else if (history.some(inYear) && !history.some((a) => a.isSend && a.date <= `${year}-12-31`)) {
-			const work = history.filter((a) => a.date <= `${year}-12-31` && isWorking(a));
-			const sessions = new Set(work.map((a) => a.date)).size;
-			const total = work.reduce((s, a) => s + tries(a), 0);
+		} else if (history.some(inYear) && !history.some((a) => a.isSend && a.date <= yearEnd)) {
+			const work = history.filter((a) => a.date <= yearEnd && isWorking(a));
+			const sessions = daysOf(work);
+			const total = triesOf(work);
 			if (sessions < 2 && total < 2) continue;
 			const last = work[work.length - 1];
-			if (
-				!unfinished ||
-				sessions > unfinished.sessions ||
-				(sessions === unfinished.sessions && total > unfinished.tries)
-			)
+			if (!unfinished || sessions > unfinished.sessions || (sessions === unfinished.sessions && total > unfinished.tries))
 				unfinished = { climb: toRef(last), sessions, tries: total, lastTried: last.date };
 		}
 	}
+	return { project, unfinished };
+}
 
-	// Grade pyramid of sends, one per discipline
+const DISCIPLINES: Discipline[] = ['sport', 'trad', 'boulder', 'other'];
+
+/** One pyramid of graded sends per discipline, biggest pyramid first. */
+function gradePyramid(sends: Ascent[]): YearReview['pyramid'] {
 	const pyramid: YearReview['pyramid'] = [];
-	for (const d of ['sport', 'trad', 'boulder', 'other'] as Discipline[]) {
+	for (const discipline of DISCIPLINES) {
 		const rows = new Map<string, YearReview['pyramid'][number]['rows'][number]>();
 		for (const a of sends) {
-			if (a.route.discipline !== d || a.route.score == null || !a.route.grade) continue;
+			if (a.route.discipline !== discipline || a.route.score == null || !a.route.grade) continue;
 			// `6a/a+` and `6a+/b` join the bucket of their first grade.
-			const label = firstGrade(a.route.grade) || a.route.grade;
-			const row = rows.get(label) ?? {
-				grade: label,
-				score: a.route.score,
-				band: bandOf(a.route.score),
-				count: 0,
-				firstGo: 0
-			};
+			const grade = firstGrade(a.route.grade) || a.route.grade;
+			const row = rows.get(grade) ?? { grade, score: a.route.score, band: bandOf(a.route.score)!, count: 0, firstGo: 0 };
 			row.count++;
 			if (FIRST_GO.has(a.kind)) row.firstGo++;
-			rows.set(label, row);
+			rows.set(grade, row);
 		}
-		if (rows.size) pyramid.push({ discipline: d, rows: [...rows.values()].sort((a, b) => b.score - a.score) });
+		if (rows.size) pyramid.push({ discipline, rows: [...rows.values()].sort((a, b) => b.score - a.score) });
 	}
-	pyramid.sort((a, b) => b.rows.reduce((s, r) => s + r.count, 0) - a.rows.reduce((s, r) => s + r.count, 0));
+	const sendsIn = (p: YearReview['pyramid'][number]) => p.rows.reduce((s, r) => s + r.count, 0);
+	return pyramid.sort((a, b) => sendsIn(b) - sendsIn(a));
+}
 
-	// Time
-	const months: YearReview['months'] = Array.from({ length: 12 }, (_, month) => {
+function monthsOf(ascents: Ascent[]): YearReview['months'] {
+	return Array.from({ length: 12 }, (_, month) => {
 		const list = ascents.filter((a) => Number(a.date.slice(5, 7)) - 1 === month);
 		return {
 			month,
 			ascents: list.length,
 			sends: list.filter((a) => a.isSend).length,
-			days: new Set(list.map((a) => a.date)).size,
+			days: daysOf(list),
 			hardestScore: hardestOf(list.filter((a) => a.isSend))?.route.score ?? null
 		};
 	});
-	const peak = [...months].sort((a, b) => b.days - a.days || b.ascents - a.ascents)[0];
-	const weekdays = [0, 0, 0, 0, 0, 0, 0];
-	for (const d of days) weekdays[weekday(d)]++;
-	const calendar = days.sort().map((date) => {
-		const list = ascents.filter((a) => a.date === date);
-		return { date, ascents: list.length, sends: list.filter((a) => a.isSend).length };
-	});
-	const bestDayEntry = [...calendar].sort(
-		(a, b) =>
-			b.ascents - a.ascents ||
-			metresOf(ascents.filter((x) => x.date === b.date)) - metresOf(ascents.filter((x) => x.date === a.date))
-	)[0];
-	const bestDayList = bestDayEntry ? ascents.filter((a) => a.date === bestDayEntry.date) : [];
+}
 
-	// Classics and crag DNA
-	const classicRoutes = new Map<string, Ascent>();
-	for (const a of sends)
-		if ((a.route.stars ?? 0) >= 3 || /classic/i.test(a.quality ?? ''))
-			if (!classicRoutes.has(a.route.id)) classicRoutes.set(a.route.id, a);
+/** The day with the most logs (ties: more metres, then the earlier day). */
+function bestDayOf(calendar: YearReview['calendar'], byDay: Map<string, Ascent[]>): YearReview['bestDay'] {
+	const [best] = [...calendar].sort((a, b) => b.ascents - a.ascents || metresOf(byDay.get(b.date)!) - metresOf(byDay.get(a.date)!));
+	if (!best) return null;
+	const list = byDay.get(best.date)!;
+	return {
+		date: best.date,
+		ascents: best.ascents,
+		sends: best.sends,
+		metres: Math.round(metresOf(list)),
+		crag: mostCommon(list.map((a) => a.crag?.name ?? '')) || null,
+		routes: list.map((a) => a.route.name)
+	};
+}
+
+/** Three-star or "classic" routes sent this year, one entry per route. */
+function classicsOf(sends: Ascent[]): YearReview['classics'] {
+	const classics = uniqueBy(
+		sends.filter((a) => (a.route.stars ?? 0) >= 3 || /classic/i.test(a.quality ?? '')),
+		(a) => a.route.id
+	);
+	return {
+		count: classics.length,
+		best: classics
+			.sort((a, b) => (b.route.stars ?? 0) - (a.route.stars ?? 0) || harder(a, b))
+			.slice(0, 3)
+			.map(toRef)
+	};
+}
+
+/** The most common rock type, steepness, and aspect, once at least five logs carry that tag. */
+function rockDna(ascents: Ascent[]): YearReview['dna'] {
 	const dna: YearReview['dna'] = [];
 	for (const category of ['Rock type', 'Steepness', 'Aspect']) {
 		const counts = new Map<string, number>();
@@ -663,22 +667,63 @@ export function computeYearReview(all: Ascent[], profile: Profile | null, year: 
 		const top = byCount(counts)[0];
 		if (top && tagged >= 5) dna.push({ category, value: top[0], share: top[1] / tagged });
 	}
+	return dna;
+}
 
-	const prevYear = year - 1;
-	const prevList = all.filter((a) => a.date.startsWith(`${prevYear}-`));
-	const previous = prevList.length
-		? {
-				year: prevYear,
-				ascents: prevList.length,
-				sends: prevList.filter((a) => a.isSend).length,
-				days: new Set(prevList.map((a) => a.date)).size,
-				metres: Math.round(metresOf(prevList)),
-				hardest: (() => {
-					const h = hardestOf(prevList.filter((a) => a.isSend && a.route.discipline === primary));
-					return h ? toRef(h) : null;
-				})()
-			}
-		: null;
+/** Last year's headline numbers, for "up from" comparisons. Hardest compares the same discipline. */
+function previousYear(all: Ascent[], year: number, primary: Discipline): YearReview['previous'] {
+	const list = all.filter((a) => a.date.startsWith(`${year - 1}-`));
+	if (!list.length) return null;
+	const hardest = hardestOf(list.filter((a) => a.isSend && a.route.discipline === primary));
+	return {
+		year: year - 1,
+		ascents: list.length,
+		sends: list.filter((a) => a.isSend).length,
+		days: daysOf(list),
+		metres: Math.round(metresOf(list)),
+		hardest: hardest ? toRef(hardest) : null
+	};
+}
+
+export function computeYearReview(all: Ascent[], profile: Profile | null, year: number): YearReview {
+	const ascents = all.filter((a) => a.date.startsWith(`${year}-`)).sort(chronological);
+	const before = all.filter((a) => a.date < `${year}-01-01`);
+	const sends = ascents.filter((a) => a.isSend);
+	const byDay = groupBy(ascents, (a) => a.date);
+	const days = [...byDay.keys()];
+
+	// Places and people. "New" needs history: with no earlier logs, nothing counts as new.
+	const crags = cragStats(ascents);
+	const seenCrags = new Set(before.map(cragKey));
+	const seenCountries = new Set(before.map((a) => a.country));
+	const countries = tallyBy(ascents, (a) => [a.country]);
+	const partners = tallyBy(ascents, (a) => a.partners, true);
+	const sectors = new Set(ascents.filter((a) => a.sector).map((a) => `${cragKey(a)}/${a.sector!.id ?? a.sector!.name}`));
+	const { located, home, trips, farthest } = homeAndTrips(ascents, crags);
+
+	// Hardest climbs. The headline compares like with like: the discipline you logged most.
+	const tickCounts = new Map<TickKind, number>();
+	const discCounts = new Map<Discipline, number>();
+	for (const a of ascents) {
+		inc(tickCounts, a.kind);
+		inc(discCounts, a.route.discipline);
+	}
+	const primary = byCount(discCounts)[0]?.[0] ?? 'sport';
+	const hardestByDiscipline = DISCIPLINES.map((d) => hardestOf(sends.filter((a) => a.route.discipline === d)))
+		.filter((a): a is Ascent => a != null)
+		.sort(harder)
+		.map(toRef);
+	const hardestFirstGo = hardestOf(sends.filter((a) => FIRST_GO.has(a.kind)));
+
+	// Time
+	const months = monthsOf(ascents);
+	const [peak] = [...months].sort(busiestFirst);
+	const weekdays = [0, 0, 0, 0, 0, 0, 0];
+	for (const d of days) weekdays[weekday(d)]++;
+	const calendar = days.map((date) => {
+		const list = byDay.get(date)!;
+		return { date, ascents: list.length, sends: list.filter((a) => a.isSend).length };
+	});
 
 	const base: Omit<YearReview, 'personality' | 'facts'> = {
 		year,
@@ -689,75 +734,69 @@ export function computeYearReview(all: Ascent[], profile: Profile | null, year: 
 			attempts: ascents.filter(isWorking).length,
 			days: days.length,
 			routes: new Set(ascents.map((a) => a.route.id)).size,
-			crags: cragStats.size,
+			crags: crags.size,
 			sectors: sectors.size,
-			countries: countryStats.size,
+			countries: countries.size,
 			metres: Math.round(metresOf(ascents)),
-			partners: partnerStats.size
+			partners: partners.size
 		},
-		previous,
+		previous: previousYear(all, year, primary),
 		ticks: byCount(tickCounts).map(([kind, count]) => ({ kind, label: TICK_LABELS[kind], count })),
 		disciplines: byCount(discCounts).map(([discipline, count]) => ({ discipline, count })),
 		hardest: hardestByDiscipline.find((h) => h.discipline === primary) ?? hardestByDiscipline[0] ?? null,
-		hardestFirstGo: (() => {
-			const h = hardestOf(sends.filter((a) => FIRST_GO.has(a.kind)));
-			return h ? toRef(h) : null;
-		})(),
+		hardestFirstGo: hardestFirstGo ? toRef(hardestFirstGo) : null,
 		hardestByDiscipline,
-		topSends,
+		topSends: uniqueBy(sends.filter((a) => a.route.score != null).sort(harder), (a) => a.route.id)
+			.slice(0, 3)
+			.map(toRef),
 		styleMix: styleMix(ascents, hardestByDiscipline),
-		project,
-		unfinished,
-		pyramid,
+		...projects(all, year),
+		pyramid: gradePyramid(sends),
 		months,
-		peakMonth: peak && peak.days > 0 ? peak.month : null,
+		peakMonth: peak.days > 0 ? peak.month : null,
 		weekdays,
 		weekendShare: days.length ? (weekdays[5] + weekdays[6]) / days.length : 0,
 		calendar,
-		bestDay: bestDayEntry
-			? {
-					date: bestDayEntry.date,
-					ascents: bestDayEntry.ascents,
-					sends: bestDayEntry.sends,
-					metres: Math.round(metresOf(bestDayList)),
-					crag: byCount(bestDayList.reduce((m, a) => inc(m, a.crag?.name ?? ''), new Map<string, number>()))[0]?.[0] || null,
-					routes: bestDayList.map((a) => a.route.name)
-				}
-			: null,
+		bestDay: bestDayOf(calendar, byDay),
 		...streakAndBreak(days),
-		topCrags,
-		countries: [...countryStats.entries()]
-			.map(([name, c]) => ({
-				name,
+		topCrags: [...crags.entries()]
+			.map(([key, c]) => ({
+				name: c.first.crag!.name,
+				country: c.first.country,
+				url: c.first.crag!.url,
 				days: c.days.size,
 				ascents: c.ascents,
-				isNew: before.length > 0 && !seenCountries.has(name)
+				sends: c.sends,
+				isNew: before.length > 0 && !seenCrags.has(key)
 			}))
-			.sort((a, b) => b.days - a.days || b.ascents - a.ascents),
+			.sort(busiestFirst)
+			.slice(0, 5),
+		countries: [...countries.values()]
+			.map((c) => ({
+				name: c.name,
+				days: c.days.size,
+				ascents: c.ascents,
+				isNew: before.length > 0 && !seenCountries.has(c.name)
+			}))
+			.sort(busiestFirst),
 		places: located.map((c) => ({
-			name: c.a.crag!.name,
-			country: c.a.country,
-			lat: c.a.crag!.lat!,
-			lon: c.a.crag!.lon!,
+			name: c.first.crag!.name,
+			country: c.first.country,
+			lat: c.first.crag!.lat!,
+			lon: c.first.crag!.lon!,
 			days: c.days.size
 		})),
-		newCrags: before.length ? [...cragStats.keys()].filter((k) => !seenCrags.has(k)).length : 0,
+		newCrags: before.length ? [...crags.keys()].filter((k) => !seenCrags.has(k)).length : 0,
 		home,
 		trips,
 		farthest,
-		firstClimb: ascents[0] ? toRef(ascents[0]) : null,
+		firstClimb: ascents.length ? toRef(ascents[0]) : null,
 		lastClimb: ascents.length ? toRef(ascents[ascents.length - 1]) : null,
-		classics: {
-			count: classicRoutes.size,
-			best: [...classicRoutes.values()]
-				.sort((a, b) => (b.route.stars ?? 0) - (a.route.stars ?? 0) || harder(a, b))
-				.slice(0, 3)
-				.map(toRef)
-		},
-		dna,
-		partners: [...partnerStats.values()]
+		classics: classicsOf(sends),
+		dna: rockDna(ascents),
+		partners: [...partners.values()]
 			.map((p) => ({ name: p.name, days: p.days.size, ascents: p.ascents }))
-			.sort((a, b) => b.days - a.days || b.ascents - a.ascents)
+			.sort(busiestFirst)
 			.slice(0, 5)
 	};
 	const withPersonality = { ...base, personality: choosePersonality(base) };

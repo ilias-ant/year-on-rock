@@ -1,7 +1,7 @@
 import { useId, type CSSProperties, type ReactNode } from 'react';
 import { BANDS } from '../shared/grades.ts';
 import type { ClimbRef, StyleShare, YearReview } from '../shared/yearReview.ts';
-import { MONTHS } from '../shared/yearReview.ts';
+import { EL_CAP_M, MONTHS } from '../shared/yearReview.ts';
 import { BAND_COLORS, Donut, MonthBars, Pyramid, YearCalendar } from './components/charts.tsx';
 import { Circled, Handprint, Holds, Tally, Tape, Underline, type Rock } from './components/chalk.tsx';
 import { day, fmt, monthShort, noun, plural, splitName, useCountUp } from './lib.ts';
@@ -57,9 +57,9 @@ function Stars({ n }: { n: number | null }) {
 }
 
 /** Grades go on tape, coloured by band like a gym's circuit tape. */
-function GradeTape({ climb, tilt = -3, big = false }: { climb: ClimbRef; tilt?: number; big?: boolean }) {
+function GradeTape({ climb, tilt = -3 }: { climb: ClimbRef; tilt?: number }) {
 	return (
-		<Tape color={BAND_COLORS[(climb.band ?? 1) - 1]} tilt={tilt} className={`tape--grade${big ? ' tape--lg' : ''}`}>
+		<Tape color={BAND_COLORS[(climb.band ?? 1) - 1]} tilt={tilt} className="tape--grade tape--lg">
 			{climb.grade ?? '?'}
 		</Tape>
 	);
@@ -103,9 +103,9 @@ const TICK_CHALK: Record<string, string> = {
 	other: '#9a9a9a'
 };
 
+/** Only called when the year has ticks. */
 function tickHeadline(w: YearReview): [string, string] {
 	const top = w.ticks[0];
-	if (!top) return ['', ''];
 	const firstGo = w.ticks.filter((t) => t.kind === 'onsight' || t.kind === 'flash').reduce((s, t) => s + t.count, 0);
 	if (top.kind === 'hangdog' || top.kind === 'attempt')
 		return [`${fmt(top.count)} ${top.kind === 'hangdog' ? 'hang dogs' : 'attempts'}.`, 'Falling is just data. You collected a lot of it.'];
@@ -123,7 +123,6 @@ const PINES = Array.from({ length: 14 }, (_, i) => {
 	const h = 5 + ((i * 7) % 4);
 	return `M${x - 2.2} 90 L${x} ${90 - h} L${x + 2.2} 90`;
 }).join(' ');
-const EL_CAP_M = 900;
 
 /** One sketch of El Capitan per 900 m climbed, chalked in from the ground up; the last one only partly. */
 function ElCaps({ caps }: { caps: number }) {
@@ -337,7 +336,8 @@ export function buildSlides(w: YearReview): SlideDef[] {
 			label: 'Hardest send',
 			render: () => {
 				const h = w.hardest!;
-				const up = prev?.hardest && (h.score ?? 0) > (prev.hardest.score ?? 0);
+				// Hardest sends always carry a score: unscored sends never compete for hardest.
+				const up = prev?.hardest && h.score! > prev.hardest.score!;
 				return (
 					<>
 						<Handprint className="deco deco--hand-tr" />
@@ -386,7 +386,7 @@ export function buildSlides(w: YearReview): SlideDef[] {
 							<RouteName name={p.climb.route} />
 						</h2>
 						<p className="rise" style={d(0.3)}>
-							<GradeTape climb={p.climb} big /> <Stars n={p.climb.stars} />
+							<GradeTape climb={p.climb} /> <Stars n={p.climb.stars} />
 						</p>
 						<div className="project-tally rise" style={d(0.45)}>
 							<Tally n={p.sessions} max={60} />
@@ -426,7 +426,7 @@ export function buildSlides(w: YearReview): SlideDef[] {
 							<RouteName name={u.climb.route} />
 						</h2>
 						<p className="rise" style={d(0.3)}>
-							<GradeTape climb={u.climb} big tilt={2} /> <Stars n={u.climb.stars} />
+							<GradeTape climb={u.climb} tilt={2} /> <Stars n={u.climb.stars} />
 						</p>
 						<p className="lede rise" style={d(0.45)}>
 							{plural(u.sessions, 'session')}, {plural(u.tries, 'try', 'tries')}
