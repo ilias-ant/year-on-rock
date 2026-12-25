@@ -662,7 +662,7 @@ export function buildSlides(w: YearReview): SlideDef[] {
 		)
 	});
 
-	add({ id: 'summary', rock: 'basalt', chalk: 'yellow', label: 'Your year on rock', render: () => <Summary w={w} /> });
+	add({ id: 'summary', rock: 'basalt-soft', chalk: 'yellow', label: 'Your year on rock', render: () => <Summary w={w} /> });
 
 	return slides;
 }
