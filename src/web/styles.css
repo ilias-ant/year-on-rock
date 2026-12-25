@@ -1680,6 +1680,10 @@ code {
 	height: 100%;
 	gap: 4cqw;
 }
+/* With the footer's auto margin, this centres the card's content in the space above the footer. */
+.summary__head {
+	margin-top: auto;
+}
 .summary__head .hand {
 	margin: 0;
 	color: var(--accent);
@@ -1696,8 +1700,10 @@ code {
 	height: 13cqw;
 }
 .summary__title {
-	font-size: 17cqw;
+	/* "2026 ON ROCK" on one line, nearly the card's full width. */
+	font-size: 15cqw;
 	line-height: 0.95;
+	white-space: nowrap;
 	text-transform: uppercase;
 }
 .summary__grid {

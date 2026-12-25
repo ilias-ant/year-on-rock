@@ -154,7 +154,7 @@ describe('computeYearReview', () => {
 		];
 		const w = computeYearReview(all, null, 2026);
 		expect(w.previous?.hardest?.grade).toBe('6c');
-		expect(w.facts.some((f) => f.includes('up from 6c'))).toBe(true);
+		expect(w.facts.some((f) => f.startsWith('New hardest grade: ') && f.includes('up from 6c'))).toBe(true);
 	});
 
 	it('lists the three hardest sends as big sends, one per route', () => {

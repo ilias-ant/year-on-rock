@@ -81,7 +81,7 @@ describe('slides', () => {
 		expect(renderAll(variant({ climber: null })).intro).toContain('Hey climber,');
 	});
 
-	it('celebrates a bigger year: more days, a new high point, and a wall of tallies', () => {
+	it('celebrates a bigger year: more days, a new hardest grade, and a wall of tallies', () => {
 		const text = renderAll(
 			variant({
 				totals: { ...BASE.totals, days: 120, metres: 12_000 },

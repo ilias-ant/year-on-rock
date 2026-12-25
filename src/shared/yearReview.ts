@@ -416,7 +416,7 @@ function buildFacts(w: Omit<YearReview, 'facts'>): string[] {
 	}
 	// Hardest sends always carry a score: unscored sends never compete for hardest.
 	if (w.hardest && w.previous?.hardest && w.hardest.score! > w.previous.hardest.score!)
-		highlights.push(`New high point: ${w.hardest.grade}, up from ${w.previous.hardest.grade} in ${w.previous.year}.`);
+		highlights.push(`New hardest grade: ${w.hardest.grade}, up from ${w.previous.hardest.grade} in ${w.previous.year}.`);
 	if (w.previous && w.previous.days > 0 && t.days !== w.previous.days) {
 		const delta = t.days - w.previous.days;
 		highlights.push(`${count(Math.abs(delta), `${delta > 0 ? 'more' : 'fewer'} climbing day`)} than ${w.previous.year}.`);
