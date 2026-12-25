@@ -23,7 +23,8 @@ export function ChalkDefs() {
 				<feComposite in="shaky" in2="holes" operator="in" />
 			</filter>
 			{/* A softer version for charts and hand-drawn marks. */}
-			<filter id="chalk-soft" x="-5%" y="-10%" width="110%" height="120%">
+			{/* Generous region: WebKit measures it from the shape without its stroke, so a tight one clips thick strokes such as the donut ring. */}
+			<filter id="chalk-soft" x="-15%" y="-15%" width="130%" height="130%">
 				<feTurbulence type="fractalNoise" baseFrequency="1.2" numOctaves="1" seed="2" result="grain" />
 				<feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.3 1.7" result="holes" />
 				<feComposite in="SourceGraphic" in2="holes" operator="in" />
