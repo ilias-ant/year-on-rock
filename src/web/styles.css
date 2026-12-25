@@ -962,21 +962,9 @@ code {
 	left: 0.8rem;
 	right: 0.8rem;
 	display: flex;
+	justify-content: flex-end;
 	align-items: center;
 	gap: 0.4rem;
-}
-.story__label {
-	margin-right: auto;
-	min-width: 0;
-	overflow: hidden;
-	white-space: nowrap;
-	text-overflow: ellipsis;
-	font-size: 0.95rem;
-	font-weight: 700;
-	letter-spacing: 0.08em;
-	text-transform: uppercase;
-	color: var(--chalk);
-	text-shadow: 0 1px 3px rgb(0 0 0 / 0.6);
 }
 .story__top .btn--sm {
 	padding: 0.35rem 0.8rem;

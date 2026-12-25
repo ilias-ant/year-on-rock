@@ -93,7 +93,6 @@ export function Story({ slides, start, onClose, fileName }: { slides: SlideDef[]
 					))}
 				</div>
 				<div className="story__top">
-					<span className="story__label">{slide.label}</span>
 					{last ? (
 						<>
 							<ShareButton frame={frameRef} fileName={fileName} className="btn btn--light btn--sm" />
