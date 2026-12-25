@@ -74,6 +74,9 @@ describe('slides', () => {
 		expect(text.calendar).toContain('Every day out counts');
 		expect(text.months).toContain('Your rhythm');
 		expect(text.summary).toContain('–');
+		expect(text.summary).toMatch(/Sectors?/);
+		expect(text.summary).not.toMatch(/\dMetres?/);
+		expect(renderAll(BASE).summary).toContain('Metres');
 		expect(renderAll(variant({ climber: null })).intro).toContain('Hey climber,');
 	});
 

@@ -35,7 +35,9 @@ describe('DataMenu', () => {
 		const { rerender } = render(<DataMenu status={status} onChanged={onChanged} />);
 		expect(screen.getByText(/1,234 ascents from theCrag API/)).toBeTruthy();
 		rerender(<DataMenu status={{ ...status, source: 'csv' }} onChanged={onChanged} />);
-		expect(screen.getByText(/from a CSV export/)).toBeTruthy();
+		expect(screen.getByText(/from a theCrag CSV export/)).toBeTruthy();
+		rerender(<DataMenu status={{ ...status, source: '8a' }} onChanged={onChanged} />);
+		expect(screen.getByText(/from an 8a.nu CSV export/)).toBeTruthy();
 		rerender(<DataMenu status={{ ...status, source: 'demo' }} onChanged={onChanged} />);
 		expect(screen.getByText(/from demo data/)).toBeTruthy();
 	});

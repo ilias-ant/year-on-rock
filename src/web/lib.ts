@@ -1,5 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
+import type { DataSource } from '../shared/types.ts';
 import { SHORT_MONTHS } from '../shared/yearReview.ts';
+
+/** Where the logbook lives. The demo pretends to be theCrag, like the rest of the app. */
+export const logbookSite = (source: DataSource | null) =>
+	source === '8a' ? { name: '8a.nu', url: 'https://www.8a.nu' } : { name: 'theCrag', url: 'https://www.thecrag.com' };
 
 export const fmt = (n: number) => Math.round(n).toLocaleString('en');
 

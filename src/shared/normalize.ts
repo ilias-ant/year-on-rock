@@ -11,7 +11,7 @@ const SITE = 'https://www.thecrag.com';
 type Json = Record<string, unknown>;
 const obj = (v: unknown): Json | null =>
 	v != null && typeof v === 'object' && !Array.isArray(v) ? (v as Json) : null;
-const str = (v: unknown): string | null => {
+export const str = (v: unknown): string | null => {
 	if (typeof v === 'number' && Number.isFinite(v)) return String(v);
 	if (typeof v !== 'string') return null;
 	const s = v.trim();

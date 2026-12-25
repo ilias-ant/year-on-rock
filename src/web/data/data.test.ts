@@ -76,6 +76,12 @@ describe('logbook sources', () => {
 		expect((await loadLogbook())?.profile).toEqual(profile);
 	});
 
+	it('imports an 8a.nu export as its own source', async () => {
+		const file = new File(['route_boulder,name,date,difficulty,type\nROUTE,Goat Roof,2026-04-01 12:00:00,7a,os'], 'data.csv');
+		await importCsv(file);
+		expect(await loadLogbook()).toMatchObject({ source: '8a', profile: null, ascents: [{ kind: 'onsight' }] });
+	});
+
 	it('forgets a remembered key when clearing', async () => {
 		localStorage.setItem(KEY_STORAGE, 'secret-key-123');
 		expect(savedKey()).toBe('secret-key-123');

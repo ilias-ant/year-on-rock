@@ -1,5 +1,6 @@
 /**
- * Every way a logbook gets into this browser: theCrag API (via the pass-through), CSV, or demo.
+ * Every way a logbook gets into this browser: theCrag API (via the pass-through), a theCrag or
+ * 8a.nu CSV export, or demo.
  * The parsers load on first use, so the landing page doesn't download them.
  */
 import type { Ascent, Logbook, Profile } from '../../shared/types.ts';
@@ -23,12 +24,12 @@ export async function openLogbook(): Promise<Logbook | null> {
 
 export async function importCsv(file: File): Promise<void> {
 	const { parseCsvLogbook, profileFromCsvFileName } = await import('../../shared/csv.ts');
-	const ascents = parseCsvLogbook(await file.text());
+	const { source, ascents } = parseCsvLogbook(await file.text());
 	const previous = await loadLogbook();
 	// A CSV has no profile. Keep one synced from theCrag (never the demo's), else read the name
 	// theCrag puts in the export's file name.
 	const profile = previous?.source === 'api' ? previous.profile : profileFromCsvFileName(file.name);
-	await saveLogbook({ source: 'csv', syncedAt: new Date().toISOString(), profile, ascents });
+	await saveLogbook({ source, syncedAt: new Date().toISOString(), profile, ascents });
 }
 
 export const loadDemo = async () => saveLogbook((await import('../../shared/demo.ts')).demoLogbook());

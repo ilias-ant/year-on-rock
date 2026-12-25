@@ -69,7 +69,8 @@ export interface Profile {
 	country: string | null;
 }
 
-export type DataSource = 'api' | 'csv' | 'demo';
+/** `csv` is theCrag's CSV export; `8a` is 8a.nu's. */
+export type DataSource = 'api' | 'csv' | '8a' | 'demo';
 
 export interface Logbook {
 	source: DataSource;

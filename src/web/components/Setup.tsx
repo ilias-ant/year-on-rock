@@ -27,6 +27,10 @@ export function Setup({ onChanged }: { onChanged: () => void }) {
 							<a href="https://www.thecrag.com/" target="_blank" rel="noopener noreferrer">
 								theCrag
 							</a>{' '}
+							or{' '}
+							<a href="https://www.8a.nu/" target="_blank" rel="noopener noreferrer">
+								8a.nu
+							</a>{' '}
 							logbook into a story you can share.
 						</p>
 						<ul className="setup__facts">
@@ -52,10 +56,11 @@ export function Setup({ onChanged }: { onChanged: () => void }) {
 					<div className="option">
 						<h2>Upload a CSV export</h2>
 						<p>
+							Export your logbook as CSV from{' '}
 							<a href="https://www.thecrag.com/en/article/exportlogbook" target="_blank" rel="noopener noreferrer">
-								Export your logbook as CSV
+								theCrag
 							</a>{' '}
-							from theCrag and choose the file. It never leaves your browser.
+							or 8a.nu (Account settings → Logbook export) and choose the file. It never leaves your browser.
 						</p>
 						<CsvButton className="btn btn--light" disabled={!!busy} onFile={(f) => run('Importing', () => importCsv(f))}>
 							{busy === 'Importing' ? 'Importing…' : 'Choose CSV file'}

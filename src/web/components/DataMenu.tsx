@@ -1,5 +1,5 @@
 import { useId, useRef, useState } from 'react';
-import type { Status } from '../../shared/types.ts';
+import type { DataSource, Status } from '../../shared/types.ts';
 import { clearAll, importCsv, loadDemo, savedKey, syncFromTheCrag } from '../data/sources.ts';
 import { loadReview } from '../lazy.ts';
 
@@ -110,6 +110,13 @@ export function KeyForm({
 	);
 }
 
+const SOURCE_LABELS: Record<DataSource, string> = {
+	api: 'theCrag API',
+	csv: 'a theCrag CSV export',
+	'8a': 'an 8a.nu CSV export',
+	demo: 'demo data'
+};
+
 export function DataMenu({ status, onChanged }: { status: Status; onChanged: () => void }) {
 	const { busy, setBusy, error, run } = useDataActions(onChanged);
 	const [askKey, setAskKey] = useState(false);
@@ -120,7 +127,7 @@ export function DataMenu({ status, onChanged }: { status: Status; onChanged: () 
 			<div className="data-menu__panel">
 				<p className="data-menu__status">
 					{status.ascentCount.toLocaleString('en')} ascents from{' '}
-					{status.source === 'api' ? 'theCrag API' : status.source === 'csv' ? 'a CSV export' : 'demo data'}, saved in this browser
+					{SOURCE_LABELS[status.source!]}, saved in this browser
 				</p>
 				{key ? (
 					<button

@@ -1,6 +1,6 @@
 # Year on Rock
 
-**Like Spotify Wrapped, but for your climbing year.** Turn your [theCrag](https://www.thecrag.com) logbook into a story, chalked onto stone, that you can share.
+**Like Spotify Wrapped, but for your climbing year.** Turn your [theCrag](https://www.thecrag.com) or [8a.nu](https://www.8a.nu) logbook into a story, chalked onto stone, that you can share.
 
 **[Try it →](https://year-on-rock.dark-cherry-4abe.workers.dev)** Free, no sign-up. Your logbook never leaves your browser.
 
@@ -29,11 +29,11 @@ Play them as a full-screen story, browse them as a dashboard, or save any card a
 
 ## Bring your logbook
 
-| Option   | How                                                                                                                                                       |
-| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Sync** | Paste your [Logbook Read API key](https://www.thecrag.com/en/article/logbookreadapi) (a theCrag supporter feature). Pages are read one a second.          |
-| **CSV**  | [Export your logbook](https://www.thecrag.com/en/article/exportlogbook) from theCrag and choose the file. It's parsed in your browser and never uploaded. |
-| **Demo** | A made-up climber's year, to look around.                                                                                                                 |
+| Option   | How                                                                                                                                                                                                                                           |
+| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Sync** | Paste your [Logbook Read API key](https://www.thecrag.com/en/article/logbookreadapi) (a theCrag supporter feature). Pages are read one a second.                                                                                              |
+| **CSV**  | Export your logbook from [theCrag](https://www.thecrag.com/en/article/exportlogbook) or 8a.nu (Account settings → Logbook export) and choose the file. The format is detected, parsed in your browser, and never uploaded. Notes are skipped. |
+| **Demo** | A made-up climber's year, to look around.                                                                                                                                                                                                     |
 
 ## Privacy
 
@@ -58,9 +58,11 @@ npm run deploy     # build, then deploy to Cloudflare Workers
 ## How it works
 
 ```
-theCrag API / CSV ──▶ normalize.ts ──▶ yearReview.ts ──▶ slides.tsx ──▶ story · dashboard · PNG
-                      one Ascent shape  pure: ascents in,   9:16 posters in
-                      notes dropped     YearReview out      container units
+theCrag API ─┐
+theCrag CSV ─┼─▶ normalize.ts ──▶ yearReview.ts ──▶ slides.tsx ──▶ story · dashboard · PNG
+8a.nu CSV ───┘   eightA.ts        pure: ascents in,  9:16 posters in
+                 one Ascent shape YearReview out     container units
+                 notes dropped
 ```
 
 | Path          | What lives there                                                                               |

@@ -40,6 +40,13 @@ describe('Dashboard', () => {
 		expect(screen.queryByText(/updated/)).toBeNull();
 	});
 
+	it('credits 8a.nu, in the footer and on the summary card, for an 8a.nu export', () => {
+		renderDashboard({ status: { source: '8a' } });
+		const foot = document.querySelector('.foot a')!;
+		expect([foot.textContent, foot.getAttribute('href')]).toEqual(['8a.nu', 'https://www.8a.nu']);
+		expect(screen.getAllByText('Logged on 8a.nu').length).toBeGreaterThan(0);
+	});
+
 	it('plays the story from the start or from a card, and closes it', () => {
 		renderDashboard();
 		fireEvent.click(screen.getByRole('button', { name: '▶ Play the story' }));

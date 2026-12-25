@@ -180,7 +180,8 @@ function mixHeadline(mix: StyleShare[]): [string, string | null] {
 	return [`Mostly ${a.label.toLowerCase()}.`, `With ${b.label.toLowerCase()} for a change of scene.`];
 }
 
-export function buildSlides(w: YearReview): SlideDef[] {
+/** `site` is where the logbook lives, signed on the summary card. */
+export function buildSlides(w: YearReview, site = 'theCrag'): SlideDef[] {
 	const t = w.totals;
 	const prev = w.previous;
 	const slides: SlideDef[] = [];
@@ -662,12 +663,12 @@ export function buildSlides(w: YearReview): SlideDef[] {
 		)
 	});
 
-	add({ id: 'summary', rock: 'basalt-soft', chalk: 'yellow', label: 'Your year on rock', render: () => <Summary w={w} /> });
+	add({ id: 'summary', rock: 'basalt-soft', chalk: 'yellow', label: 'Your year on rock', render: () => <Summary w={w} site={site} /> });
 
 	return slides;
 }
 
-export function Summary({ w }: { w: YearReview }) {
+export function Summary({ w, site }: { w: YearReview; site: string }) {
 	const t = w.totals;
 	return (
 		<div className="summary">
@@ -684,7 +685,8 @@ export function Summary({ w }: { w: YearReview }) {
 				{[
 					[noun(t.days, 'Day'), fmt(t.days)],
 					[noun(t.sends, 'Send'), fmt(t.sends)],
-					[noun(Math.round(t.metres), 'Metre'), fmt(t.metres)],
+					// 8a.nu exports (and some logbooks) carry no heights; zero metres says nothing.
+					t.metres > 0 ? [noun(Math.round(t.metres), 'Metre'), fmt(t.metres)] : [noun(t.sectors, 'Sector'), fmt(t.sectors)],
 					[noun(t.crags, 'Crag'), fmt(t.crags)],
 					['Hardest', w.hardest?.grade ?? '–'],
 					[noun(t.countries, 'Country', 'Countries'), fmt(t.countries)]
@@ -707,7 +709,7 @@ export function Summary({ w }: { w: YearReview }) {
 				</ol>
 			</div>
 			<div className="summary__foot rise" style={d(1)}>
-				<span>Logged on theCrag</span>
+				<span>Logged on {site}</span>
 			</div>
 		</div>
 	);

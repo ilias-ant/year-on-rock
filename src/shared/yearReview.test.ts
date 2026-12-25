@@ -218,7 +218,7 @@ describe('CSV import', () => {
 	it('parses a theCrag export in the browser build of csv-parse and drops comments', async () => {
 		const { parseCsvLogbook } = await import('./csv.ts');
 		const csv = 'Ascent ID,Route ID,Ascent Date,Ascent Type,Route Name,Ascent Grade,Route Gear Style,Crag Name,Comment\n1,9,2026-03-01,Red point,Test Route,7a,Sport,Test Crag,secret beta\n';
-		const ascents = parseCsvLogbook(csv);
+		const { ascents } = parseCsvLogbook(csv);
 		expect(ascents).toHaveLength(1);
 		expect(JSON.stringify(ascents)).not.toContain('secret beta');
 		expect(() => parseCsvLogbook('foo,bar\n1,2\n')).toThrow(/No ascents/);

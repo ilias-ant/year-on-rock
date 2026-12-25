@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState, type RefObject } from 'react';
 import type { Status } from '../../shared/types.ts';
 import type { YearReview } from '../../shared/yearReview.ts';
-import { fmt, plural, useInView } from '../lib.ts';
+import { fmt, logbookSite, plural, useInView } from '../lib.ts';
 import { buildSlides, type SlideDef } from '../slides.tsx';
 import { RockFace, Tape } from './chalk.tsx';
 import { DataMenu } from './DataMenu.tsx';
@@ -56,7 +56,8 @@ export function Dashboard({
 	onYear: (y: number) => void;
 	onChanged: () => void;
 }) {
-	const slides = useMemo(() => buildSlides(w), [w]);
+	const site = logbookSite(status.source);
+	const slides = useMemo(() => buildSlides(w, site.name), [w, site.name]);
 	const [open, setOpen] = useState<number | null>(null);
 	const summaryRef = useRef<HTMLDivElement>(null);
 	const tilesRef = useRef<HTMLElement>(null);
@@ -122,7 +123,7 @@ export function Dashboard({
 			</section>
 
 			<footer className="foot">
-				Data from your <a href="https://www.thecrag.com">theCrag</a> logbook
+				Data from your <a href={site.url}>{site.name}</a> logbook
 				{status.syncedAt && <> · updated {new Date(status.syncedAt).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}</>}
 				{status.source === 'demo' && <> · demo data</>}
 			</footer>
