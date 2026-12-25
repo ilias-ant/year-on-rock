@@ -679,7 +679,7 @@ export function Summary({ w, site }: { w: YearReview; site: string }) {
 	return (
 		<div className="summary">
 			<div className="summary__head rise" style={d(0.1)}>
-				<p className="hand hand--lg summary__name">{w.climber?.name ?? 'My year'}</p>
+				<p className="hand hand--lg summary__name">{w.climber?.name ?? 'Your year'}</p>
 				<p className="chalk-text summary__title">{w.year} on rock</p>
 			</div>
 			<p className="summary__persona rise" style={d(0.2)}>
@@ -689,12 +689,12 @@ export function Summary({ w, site }: { w: YearReview; site: string }) {
 			</p>
 			<div className="summary__grid">
 				{[
-					[noun(t.days, 'Day'), fmt(t.days)],
 					[noun(t.sends, 'Send'), fmt(t.sends)],
+					['Hardest', w.hardest?.grade ?? '–'],
+					[noun(t.days, 'Day'), fmt(t.days)],
+					[noun(t.crags, 'Crag'), fmt(t.crags)],
 					// 8a.nu exports (and some logbooks) carry no heights; zero metres says nothing.
 					t.metres > 0 ? [noun(Math.round(t.metres), 'Metre'), fmt(t.metres)] : [noun(t.sectors, 'Sector'), fmt(t.sectors)],
-					[noun(t.crags, 'Crag'), fmt(t.crags)],
-					['Hardest', w.hardest?.grade ?? '–'],
 					[noun(t.countries, 'Country', 'Countries'), fmt(t.countries)]
 				].map(([k, v], i) => (
 					<div key={k} className="summary__stat rise" style={d(0.3 + i * 0.07)}>

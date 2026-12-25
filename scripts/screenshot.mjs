@@ -14,7 +14,7 @@ await page.emulateMedia({ reducedMotion: 'reduce' });
 await page.goto(base);
 // A fresh browser has no logbook: load the invented demo climber.
 await page.waitForSelector('.tiles, .setup');
-if (await page.locator('.setup').count()) await page.getByRole('button', { name: 'Load demo data' }).click();
+if (await page.locator('.setup').count()) await page.getByRole('button', { name: 'Demo', exact: true }).click();
 await page.waitForSelector('.tiles');
 // Scroll every tile into view so their count-ups fire before the full-page shot.
 for (const tile of await page.locator('.tile').all()) await tile.scrollIntoViewIfNeeded();
