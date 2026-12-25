@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { app } from './app.ts';
-import { fetchLogbookPage, parsePage, THECRAG_LOGBOOK } from './thecrag.ts';
+import { fetchLogbookPage, parsePage, safeLabel, THECRAG_LOGBOOK } from './thecrag.ts';
 
 const KEY = 'abcDEF123456key';
 const ok = (body: unknown) => new Response(JSON.stringify(body), { status: 200 });
@@ -42,6 +42,19 @@ describe('theCrag pass-through', () => {
 		}) as unknown as typeof fetch);
 		expect(offline.status).toBe(502);
 		expect(await offline.text()).not.toContain(KEY);
+	});
+
+	it('explains denied access, and drops labels that are malformed or could carry the key', async () => {
+		const respond = (status: number, body: unknown) =>
+			fetchLogbookPage(KEY, 1, (async () => new Response(JSON.stringify(body), { status })) as unknown as typeof fetch);
+		expect(await (await respond(403, {})).text()).toContain('denied logbook access');
+		expect(await (await respond(400, { errorLabel: 'insufficient-api-permissions' })).text()).toContain('denied logbook access');
+		expect(safeLabel({ errorLabel: 'Not A Label!' }, KEY)).toBeNull();
+		expect(safeLabel({ errorLabel: 'a'.repeat(61) }, KEY)).toBeNull();
+		expect(safeLabel({ errorLabel: 'abc' }, 'xxabcxx')).toBeNull();
+		expect(safeLabel({ errorLabel: 'quota-exceeded' }, '')).toBe('quota-exceeded');
+		expect(safeLabel(null, KEY)).toBeNull();
+		expect(await (await respond(418, {})).text()).toContain('HTTP 418');
 	});
 
 	it('only answers requests carrying the app header', async () => {

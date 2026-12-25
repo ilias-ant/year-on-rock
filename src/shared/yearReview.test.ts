@@ -3,39 +3,8 @@ import { demoLogbook } from './demo.ts';
 import { bandOf, gradeScore } from './grades.ts';
 import { calendarDay, fromApiAscent, fromCsvRow, heightMetres, splitPartners } from './normalize.ts';
 import { classifyTick } from './ticks.ts';
-import type { Ascent } from './types.ts';
+import { ascent } from '../test/fixtures.ts';
 import { computeYearReview, defaultYear, wholePercents } from './yearReview.ts';
-
-let seq = 0;
-function ascent(over: Partial<Ascent> & { date: string }, route: Partial<Ascent['route']> = {}): Ascent {
-	const tick = over.tick ?? 'Red point';
-	return {
-		id: `a${++seq}`,
-		tick,
-		...classifyTick(tick),
-		tries: null,
-		url: null,
-		quality: null,
-		partners: [],
-		crag: { id: 'c1', name: 'Home Crag', url: null, lat: 38, lon: 23.7 },
-		sector: null,
-		country: 'Atlantis',
-		...over,
-		route: {
-			id: 'r1',
-			name: 'Test Route',
-			grade: '6a',
-			score: gradeScore(route.grade ?? '6a'),
-			discipline: 'sport',
-			style: 'Sport',
-			heightM: 20,
-			stars: 2,
-			url: null,
-			tags: [],
-			...route
-		}
-	};
-}
 
 describe('grades', () => {
 	it('scores the common systems on one scale', () => {
@@ -84,14 +53,14 @@ describe('normalise', () => {
 			cpr: { base: { grade: '7a+', internalGrade: 290 } },
 			route: {
 				id: 9,
-				name: 'Kiklopes/Κύκλωπες',
+				name: 'Goat Roof/Κατσίκα',
 				grade: '7a+',
 				style: 'Sport',
 				stars: 3,
 				displayHeight: [27, 'm'],
 				urlAncestorStub: 'greece',
 				ancestors: {
-					TLC: { id: 5, name: 'Ymittos', geometry: [23.8, 37.9], urlAncestorStub: 'greece' },
+					TLC: { id: 5, name: 'Sunny Wall', geometry: [23.8, 37.9], urlAncestorStub: 'greece' },
 					parent: { id: 6, name: 'Sector A' },
 					country: { name: 'Greece' }
 				},
@@ -106,7 +75,7 @@ describe('normalise', () => {
 			tries: 3,
 			partners: ['partner'],
 			country: 'Greece',
-			crag: { name: 'Ymittos', lat: 37.9, lon: 23.8 },
+			crag: { name: 'Sunny Wall', lat: 37.9, lon: 23.8 },
 			sector: { name: 'Sector A' },
 			route: { score: 294, heightM: 27, tags: [{ category: 'Rock type', name: 'Limestone' }] }
 		});
@@ -178,18 +147,18 @@ describe('computeYearReview', () => {
 		const w = computeYearReview(
 			[
 				ascent({ date: '2026-03-01', tick: 'Hang dog' }, route('hard-project', '7b')),
-				ascent({ date: '2026-05-16' }, route('kiklopes', '7a+')),
-				ascent({ date: '2026-05-20' }, route('girasko', '7a+')),
-				ascent({ date: '2026-06-01' }, route('girasko', '7a+')),
-				ascent({ date: '2026-11-08' }, route('akron', '7a')),
-				ascent({ date: '2026-05-30' }, route('pocket-pie', '7a')),
-				ascent({ date: '2026-09-01', tick: 'Onsight' }, route('peripatos', '6a+'))
+				ascent({ date: '2026-04-02' }, route('lizard-arete', '7a+')),
+				ascent({ date: '2026-04-10' }, route('oracle-crack', '7a+')),
+				ascent({ date: '2026-07-01' }, route('oracle-crack', '7a+')),
+				ascent({ date: '2026-11-08' }, route('fig-tree', '7a')),
+				ascent({ date: '2026-06-12' }, route('kraken-roof', '7a')),
+				ascent({ date: '2026-09-01', tick: 'Onsight' }, route('easy-slab', '6a+'))
 			],
 			null,
 			2026
 		)!;
 		// Attempts never count, repeats count once, and the earlier of two 7a sends wins the tie.
-		expect(w.topSends.map((c) => c.route)).toEqual(['kiklopes', 'girasko', 'pocket-pie']);
+		expect(w.topSends.map((c) => c.route)).toEqual(['lizard-arete', 'oracle-crack', 'kraken-roof']);
 	});
 
 	it('merges slash grades into one pyramid row', () => {
