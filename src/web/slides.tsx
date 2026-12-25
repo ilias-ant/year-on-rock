@@ -698,7 +698,7 @@ export function Summary({ w, site }: { w: YearReview; site: string }) {
 					[noun(t.countries, 'Country', 'Countries'), fmt(t.countries)]
 				].map(([k, v], i) => (
 					<div key={k} className="summary__stat rise" style={d(0.3 + i * 0.07)}>
-						<b className={`chalk-text${k === 'Hardest' ? ' grade' : ''}`}>{v}</b>
+						<b className="chalk-text">{v}</b>
 						<small>{k}</small>
 					</div>
 				))}

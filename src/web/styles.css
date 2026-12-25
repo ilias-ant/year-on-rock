@@ -1692,6 +1692,8 @@ code {
 }
 .summary__stat {
 	display: grid;
+	justify-items: center;
+	text-align: center;
 	gap: 0.5cqw;
 	padding-top: 2.5cqw;
 	border-top: 0.5cqw dashed color-mix(in srgb, var(--chalk) 35%, transparent);
