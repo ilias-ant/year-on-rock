@@ -75,4 +75,4 @@ Because the slides are sized in container units, one component renders as a tile
 
 ## Credits
 
-Grade ladders and some parsing rules are adapted from [crag-stats](https://github.com/Luen/crag-stats), so Year on Rock is [AGPL-3.0](LICENSE) too. The landing photo is an adaptation of [“Reach”](https://www.flickr.com/photos/sfpitman/2410899837/) by S. F. Pitman, under [CC BY-NC-SA 2.0](https://creativecommons.org/licenses/by-nc-sa/2.0/). Not affiliated with theCrag.
+Year on Rock is [AGPL-3.0](LICENSE). The landing photo is an adaptation of [“Reach”](https://www.flickr.com/photos/sfpitman/2410899837/) by S. F. Pitman, under [CC BY-NC-SA 2.0](https://creativecommons.org/licenses/by-nc-sa/2.0/). Not affiliated with theCrag.
