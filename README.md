@@ -63,24 +63,6 @@ npm run deploy     # build, then deploy to Cloudflare Workers
 
 `npm run build && npm start` serves a production build locally. The Worker needs no database, KV, or secrets: see `wrangler.jsonc`, and `public/_headers` for the CSP.
 
-## How it works
-
-```
-theCrag API ─┐
-theCrag CSV ─┼─▶ normalize.ts ──▶ yearReview.ts ──▶ slides.tsx ──▶ story · dashboard · PNG
-8a.nu CSV ───┘   eightA.ts        pure: ascents in,  9:16 posters in
-                 one Ascent shape YearReview out     container units
-                 notes dropped
-```
-
-| Path          | What lives there                                                                               |
-| ------------- | ---------------------------------------------------------------------------------------------- |
-| `src/shared/` | Parsing, grades on theCrag's universal scale (French, Font, YDS, V, Ewbank), the review engine |
-| `src/web/`    | React app: slides, story player, dashboard, image export, browser storage                      |
-| `server/`     | One Hono route, `GET /api/thecrag/ascents?page=`, run by Node locally or by Cloudflare Workers |
-
-Because the slides are sized in container units, one component renders as a tile, a full-screen story, and an exported image. They double as the storyboard for a planned video version.
-
 ## Credits
 
 Year on Rock is [AGPL-3.0](LICENSE). The landing photo is an adaptation of [“Reach”](https://www.flickr.com/photos/sfpitman/2410899837/) by S. F. Pitman, under [CC BY-NC-SA 2.0](https://creativecommons.org/licenses/by-nc-sa/2.0/). Not affiliated with theCrag.
