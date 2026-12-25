@@ -112,7 +112,15 @@ describe('KeyForm', () => {
 		render(<KeyForm onChanged={onChanged} compact />);
 		fireEvent.change(screen.getByLabelText('Logbook Read API key'), { target: { value: 'bad-key-123' } });
 		await act(async () => void fireEvent.submit(screen.getByRole('button', { name: 'Sync my logbook' }).closest('form')!));
+		const input = screen.getByLabelText('Logbook Read API key');
 		expect(screen.getByRole('alert').textContent).toBe('theCrag rejected this API key.');
+		expect(input.getAttribute('aria-invalid')).toBe('true');
+		expect(input.getAttribute('aria-describedby')).toBe(screen.getByRole('alert').id);
+		// Editing the key clears the complaint.
+		fireEvent.change(input, { target: { value: 'better-key-123' } });
+		expect(screen.queryByRole('alert')).toBeNull();
+		expect(input.getAttribute('aria-invalid')).toBe('false');
+		expect(input.getAttribute('aria-describedby')).toBeNull();
 	});
 
 	it('does nothing for a blank key', async () => {

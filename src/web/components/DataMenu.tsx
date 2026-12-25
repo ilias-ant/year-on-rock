@@ -21,7 +21,7 @@ export function useDataActions(onChanged: () => void) {
 			setBusy(null);
 		}
 	};
-	return { busy, setBusy, error, run };
+	return { busy, setBusy, error, setError, run };
 }
 
 export function CsvButton({
@@ -67,7 +67,7 @@ export function KeyForm({
 	/** Key and button on one row (landing page). */
 	inline?: boolean;
 }) {
-	const { busy, setBusy, error, run } = useDataActions(onChanged);
+	const { busy, setBusy, error, setError, run } = useDataActions(onChanged);
 	const [key, setKey] = useState('');
 	const [remember, setRemember] = useState(false);
 	const id = useId();
@@ -90,7 +90,12 @@ export function KeyForm({
 				autoComplete="off"
 				spellCheck={false}
 				value={key}
-				onChange={(e) => setKey(e.target.value)}
+				onChange={(e) => {
+					setKey(e.target.value);
+					setError(null);
+				}}
+				aria-invalid={error != null}
+				aria-describedby={error ? `${id}-error` : undefined}
 				placeholder="Paste your key"
 				disabled={!!busy}
 			/>
@@ -102,7 +107,7 @@ export function KeyForm({
 				{busy ? `${busy}…` : inline ? 'Sync' : 'Sync my logbook'}
 			</button>
 			{error && (
-				<p className="error" role="alert">
+				<p id={`${id}-error`} className="error" role="alert">
 					{error}
 				</p>
 			)}

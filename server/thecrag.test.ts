@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { app } from './app.ts';
+import { WRONG_KEY } from '../src/shared/apiKey.ts';
 import { fetchLogbookPage, parsePage, safeLabel, THECRAG_LOGBOOK } from './thecrag.ts';
 
 const KEY = 'abcDEF123456key';
@@ -23,6 +24,7 @@ describe('theCrag pass-through', () => {
 			const res = await fetchLogbookPage(key, page, fetcher as unknown as typeof fetch);
 			expect(res.status).toBe(400);
 		}
+		expect(await (await fetchLogbookPage('short', 1, fetcher as unknown as typeof fetch)).json()).toEqual({ error: WRONG_KEY });
 		expect(fetcher).not.toHaveBeenCalled();
 	});
 
@@ -31,7 +33,7 @@ describe('theCrag pass-through', () => {
 		const res = await fetchLogbookPage(KEY, 1, (async () => new Response(JSON.stringify(body), { status: 400 })) as unknown as typeof fetch);
 		expect(res.status).toBe(400);
 		const text = await res.text();
-		expect(text).toContain('rejected this API key');
+		expect(text).toContain("isn't valid");
 		expect(text).not.toContain(KEY);
 		const quota = await fetchLogbookPage(KEY, 1, (async () => new Response('{"errorLabel":"usage-limit-exceeded"}', { status: 400 })) as unknown as typeof fetch);
 		expect(await quota.text()).toContain('usage limit');

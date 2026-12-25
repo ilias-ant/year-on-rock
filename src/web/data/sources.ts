@@ -3,6 +3,7 @@
  * 8a.nu CSV export, or demo.
  * The parsers load on first use, so the landing page doesn't download them.
  */
+import { validKey, WRONG_KEY } from '../../shared/apiKey.ts';
 import type { Ascent, Logbook, Profile } from '../../shared/types.ts';
 import { clearLogbook, loadLogbook, saveLogbook } from './db.ts';
 
@@ -46,6 +47,8 @@ type Page = { data?: { account?: unknown; ascents?: unknown[]; numberAscents?: n
  * notes (`markdown`, `privateMarkdown`) are dropped before anything is kept.
  */
 export async function syncFromTheCrag(key: string, remember: boolean, onProgress?: (done: number, total: number) => void): Promise<void> {
+	// A key that can't be one is never sent.
+	if (!validKey(key)) throw new Error(WRONG_KEY);
 	const { fromApiAscent, profileFromApi } = await import('../../shared/normalize.ts');
 	const ascents: Ascent[] = [];
 	let profile: Profile | null = null;

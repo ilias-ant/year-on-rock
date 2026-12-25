@@ -94,6 +94,13 @@ describe('logbook sources', () => {
 });
 
 describe('syncFromTheCrag', () => {
+	it('explains a key that cannot be one, without sending it', async () => {
+		const fetch = vi.fn();
+		vi.stubGlobal('fetch', fetch);
+		await expect(syncFromTheCrag('abcde', false)).rejects.toThrow("isn't valid");
+		expect(fetch).not.toHaveBeenCalled();
+	});
+
 	it('reads every page a second apart, keeps the profile, and remembers the key only when asked', async () => {
 		vi.useFakeTimers({ toFake: ['setTimeout'] });
 		const fetch = vi

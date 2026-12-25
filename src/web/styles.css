@@ -233,7 +233,8 @@ button {
 	font-size: 0.85rem;
 }
 
-.error {
+.error,
+.option p.error {
 	color: #f28b82;
 	font-weight: 600;
 }
@@ -517,6 +518,9 @@ button {
 .key-form__input:focus-visible {
 	outline: 2px solid var(--accent, #f6d77a);
 	outline-offset: 2px;
+}
+.key-form__input[aria-invalid='true'] {
+	border-color: #f28b82;
 }
 .key-form__remember {
 	display: flex;
