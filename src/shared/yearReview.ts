@@ -127,14 +127,15 @@ export interface YearReview {
 	project: {
 		climb: ClimbRef;
 		sessions: number;
-		tries: number;
+		/** Null when no ascent recorded its tries (theCrag's CSV export never does). */
+		tries: number | null;
 		firstTried: string;
 		spannedYears: boolean;
 	} | null;
 	unfinished: {
 		climb: ClimbRef;
 		sessions: number;
-		tries: number;
+		tries: number | null;
 		lastTried: string;
 	} | null;
 	pyramid: {
@@ -550,8 +551,12 @@ function projects(all: Ascent[], year: number) {
 	const inYear = (a: Ascent) => a.date.startsWith(`${year}-`);
 	const yearEnd = `${year}-12-31`;
 	const triesOf = (list: Ascent[]) => list.reduce((s, a) => s + tries(a), 0);
+	// Ranking counts an unrecorded ascent as one try; the review only reports tries someone recorded.
+	const reported = (list: Ascent[], total: number) => (list.some((a) => a.tries != null) ? total : null);
 	let project: YearReview['project'] = null;
 	let unfinished: YearReview['unfinished'] = null;
+	let projectTries = 0;
+	let unfinishedTries = 0;
 
 	for (const list of groupBy(all, (a) => a.route.id).values()) {
 		const history = [...list].sort(chronological);
@@ -565,23 +570,27 @@ function projects(all: Ascent[], year: number) {
 			if (sessions < 2 && total < 3) continue;
 			const better =
 				!project ||
-				(sessions - project.sessions || total - project.tries || (send.route.score ?? 0) - (project.climb.score ?? 0)) > 0;
-			if (better)
+				(sessions - project.sessions || total - projectTries || (send.route.score ?? 0) - (project.climb.score ?? 0)) > 0;
+			if (better) {
+				projectTries = total;
 				project = {
 					climb: toRef(send),
 					sessions,
-					tries: total,
+					tries: reported(work, total),
 					firstTried: work[0].date,
 					spannedYears: work[0].date.slice(0, 4) !== String(year)
 				};
+			}
 		} else if (history.some(inYear) && !history.some((a) => a.isSend && a.date <= yearEnd)) {
 			const work = history.filter((a) => a.date <= yearEnd && isWorking(a));
 			const sessions = daysOf(work);
 			const total = triesOf(work);
 			if (sessions < 2 && total < 2) continue;
 			const last = work[work.length - 1];
-			if (!unfinished || sessions > unfinished.sessions || (sessions === unfinished.sessions && total > unfinished.tries))
-				unfinished = { climb: toRef(last), sessions, tries: total, lastTried: last.date };
+			if (!unfinished || sessions > unfinished.sessions || (sessions === unfinished.sessions && total > unfinishedTries)) {
+				unfinishedTries = total;
+				unfinished = { climb: toRef(last), sessions, tries: reported(work, total), lastTried: last.date };
+			}
 		}
 	}
 	return { project, unfinished };

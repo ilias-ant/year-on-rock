@@ -395,7 +395,12 @@ export function buildSlides(w: YearReview, site = 'theCrag'): SlideDef[] {
 								<b className="accent">
 									<Count value={p.sessions} active={active} />
 								</b>{' '}
-								{noun(p.sessions, 'session')}, <b className="accent">{p.tries}</b> {noun(p.tries, 'try', 'tries')}
+								{noun(p.sessions, 'session')}
+								{p.tries != null && (
+									<>
+										, <b className="accent">{p.tries}</b> {noun(p.tries, 'try', 'tries')}
+									</>
+								)}
 							</p>
 						</div>
 						<p className="lede rise" style={d(0.6)}>
@@ -430,7 +435,8 @@ export function buildSlides(w: YearReview, site = 'theCrag'): SlideDef[] {
 							<GradeTape climb={u.climb} tilt={2} /> <Stars n={u.climb.stars} />
 						</p>
 						<p className="lede rise" style={d(0.45)}>
-							{plural(u.sessions, 'session')}, {plural(u.tries, 'try', 'tries')}
+							{plural(u.sessions, 'session')}
+							{u.tries != null && `, ${plural(u.tries, 'try', 'tries')}`}
 							{u.climb.crag ? ` at ${u.climb.crag}` : ''}. Last burn {day(u.lastTried)}.
 						</p>
 						<p className="hand hand--xl hand--accent rise" style={d(0.7)}>

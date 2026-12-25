@@ -119,6 +119,21 @@ describe('computeYearReview', () => {
 		expect(w.hardest?.grade).toBe('7a+');
 	});
 
+	it('reports no tries when no ascent recorded them, as in a theCrag CSV', () => {
+		const p = { id: 'proj', name: 'The Project', grade: '7a+' };
+		const u = { id: 'open', name: 'Still Open', grade: '7b' };
+		const all = [
+			ascent({ date: '2026-01-01', tick: 'Hang dog' }, p),
+			ascent({ date: '2026-02-01', tick: 'Hang dog' }, p),
+			ascent({ date: '2026-03-01', tick: 'Red point' }, p),
+			ascent({ date: '2026-04-01', tick: 'Hang dog' }, u),
+			ascent({ date: '2026-05-01', tick: 'Hang dog' }, u)
+		].map((a) => ({ ...a, tries: null }));
+		const w = computeYearReview(all, null, 2026);
+		expect(w.project).toMatchObject({ sessions: 3, tries: null });
+		expect(w.unfinished).toMatchObject({ sessions: 2, tries: null });
+	});
+
 	it('reports unsent routes as unfinished business, not as a project', () => {
 		const u = { id: 'open', name: 'Nemesis', grade: '7b+' };
 		const w = computeYearReview(

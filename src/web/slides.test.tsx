@@ -131,6 +131,10 @@ describe('slides', () => {
 		expect(text.project).toContain(`First burn 1 Dec ${BASE.year - 1}.`);
 		expect(text.project).toContain('Κατσίκα');
 		expect(text.unfinished).toContain('2 sessions, 5 tries. Last burn 1 Nov.');
+		const untold = renderAll(variant({ project: { ...project, sessions: 15, tries: null }, unfinished: { ...unfinished, tries: null } }));
+		expect(untold.project).toContain('15 sessions');
+		expect(untold.project).not.toMatch(/tr(y|ies)/);
+		expect(untold.unfinished).toContain('2 sessions. Last burn 1 Nov.');
 		const atCrag = renderAll(
 			variant({
 				project: { ...project, climb: climb({ crag: 'Sunny Wall' }) },
