@@ -29,11 +29,11 @@ Play them as a full-screen story, browse them as a dashboard, or save any card a
 
 ## Bring your logbook
 
-| Option   | How                                                                                                                                                                                                                                           |
-| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Sync** | Paste your [Logbook Read API key](https://www.thecrag.com/en/article/logbookreadapi) (a theCrag supporter feature). Pages are read one a second.                                                                                              |
-| **CSV**  | Export your logbook from [theCrag](https://www.thecrag.com/en/article/exportlogbook) or 8a.nu (Account settings → Logbook export) and choose the file. The format is detected, parsed in your browser, and never uploaded. Notes are skipped. |
-| **Demo** | A made-up climber's year, to look around.                                                                                                                                                                                                     |
+| Option   | How                                                                                                                                                                                                                                |
+| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **CSV**  | Export your logbook from [theCrag](https://www.thecrag.com/en/article/exportlogbook) or [8a.nu](https://www.8a.nu/faq) and choose the file. The format is detected, parsed in your browser, and never uploaded. Notes are skipped. |
+| **Sync** | Paste your [Logbook Read API key](https://www.thecrag.com/en/article/logbookreadapi) (a theCrag supporter feature). Pages are read one a second.                                                                                   |
+| **Demo** | A made-up climber's year, to look around.                                                                                                                                                                                          |
 
 ## Privacy
 

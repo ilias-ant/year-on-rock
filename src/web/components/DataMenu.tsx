@@ -129,9 +129,12 @@ export function DataMenu({ status, onChanged }: { status: Status; onChanged: () 
 					{status.ascentCount.toLocaleString('en')} ascents from{' '}
 					{SOURCE_LABELS[status.source!]}, saved in this browser
 				</p>
+				<CsvButton className="btn btn--light btn--sm" disabled={!!busy} onFile={(f) => run('Importing', () => importCsv(f))}>
+					Import CSV export
+				</CsvButton>
 				{key ? (
 					<button
-						className="btn btn--light btn--sm"
+						className="btn btn--ghost btn--sm"
 						disabled={!!busy}
 						onClick={() => run('Syncing', () => syncFromTheCrag(key, true, (d, t) => setBusy(`Syncing ${d} of ${t}`)))}
 					>
@@ -140,13 +143,10 @@ export function DataMenu({ status, onChanged }: { status: Status; onChanged: () 
 				) : askKey ? (
 					<KeyForm onChanged={onChanged} compact />
 				) : (
-					<button className="btn btn--light btn--sm" disabled={!!busy} onClick={() => setAskKey(true)}>
+					<button className="btn btn--ghost btn--sm" disabled={!!busy} onClick={() => setAskKey(true)}>
 						Sync with an API key
 					</button>
 				)}
-				<CsvButton className="btn btn--ghost btn--sm" disabled={!!busy} onFile={(f) => run('Importing', () => importCsv(f))}>
-					Import CSV export
-				</CsvButton>
 				<button className="btn btn--ghost btn--sm" disabled={!!busy} onClick={() => run('Loading', loadDemo)}>
 					Load demo data
 				</button>

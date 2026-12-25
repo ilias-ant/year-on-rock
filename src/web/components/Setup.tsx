@@ -43,6 +43,23 @@ export function Setup({ onChanged }: { onChanged: () => void }) {
 				</div>
 				<div className="setup__options">
 					<div className="option">
+						<h2>Upload a CSV export</h2>
+						<p>
+							Export your logbook as CSV from{' '}
+							<a href="https://www.thecrag.com/en/article/exportlogbook" target="_blank" rel="noopener noreferrer">
+								theCrag
+							</a>{' '}
+							or{' '}
+							<a href="https://www.8a.nu/faq" target="_blank" rel="noopener noreferrer">
+								8a.nu
+							</a>{' '}
+							and choose the file. It never leaves your browser.
+						</p>
+						<CsvButton className="btn btn--light" disabled={!!busy} onFile={(f) => run('Importing', () => importCsv(f))}>
+							{busy === 'Importing' ? 'Importing…' : 'Choose CSV file'}
+						</CsvButton>
+					</div>
+					<div className="option">
 						<h2>Sync with theCrag</h2>
 						<p>
 							Supporters can paste a{' '}
@@ -52,19 +69,6 @@ export function Setup({ onChanged }: { onChanged: () => void }) {
 							. It stays in this browser, and notes are never kept.
 						</p>
 						<KeyForm onChanged={onChanged} inline />
-					</div>
-					<div className="option">
-						<h2>Upload a CSV export</h2>
-						<p>
-							Export your logbook as CSV from{' '}
-							<a href="https://www.thecrag.com/en/article/exportlogbook" target="_blank" rel="noopener noreferrer">
-								theCrag
-							</a>{' '}
-							or 8a.nu (Account settings → Logbook export) and choose the file. It never leaves your browser.
-						</p>
-						<CsvButton className="btn btn--light" disabled={!!busy} onFile={(f) => run('Importing', () => importCsv(f))}>
-							{busy === 'Importing' ? 'Importing…' : 'Choose CSV file'}
-						</CsvButton>
 					</div>
 					<div className="option">
 						<h2>Just looking?</h2>
