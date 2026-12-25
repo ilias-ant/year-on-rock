@@ -986,6 +986,22 @@ code {
 	.story__stage .slide__inner {
 		padding-top: 6.5rem !important;
 	}
+	/* The summary is the tallest card: start it just below the controls. */
+	.story__stage .slide[data-slide='summary'] .slide__inner {
+		padding-top: 4.5rem !important;
+		padding-bottom: 2.5cqw;
+	}
+	.story__stage .summary {
+		gap: 2.5cqw;
+	}
+}
+/* Phones shorter than 9:16 (small screens, or Safari with its toolbars showing): keep the cards'
+   9:16 shape, centred, so they scale with the height and nothing runs off the bottom. */
+@media (max-width: 600px) and (min-aspect-ratio: 9 / 16) {
+	.story__stage .slide {
+		width: calc(100dvh * 9 / 16);
+		margin-inline: auto;
+	}
 }
 
 /* ───────────── Slides ─────────────

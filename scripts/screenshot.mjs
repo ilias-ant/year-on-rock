@@ -8,7 +8,7 @@ const out = process.argv[3] ?? 'screenshots';
 await mkdir(out, { recursive: true });
 
 const browser = await chromium.launch();
-const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
+const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
 // Reduced motion renders every slide's final frame, so shots don't catch mid-animation.
 await page.emulateMedia({ reducedMotion: 'reduce' });
 await page.goto(base);

@@ -18,15 +18,7 @@
   <em>Free, no sign-up. Your logbook never leaves your browser.</em>
 </p>
 
-![The dashboard](docs/screenshots/dashboard.webp)
-
-<p>
-  <img src="docs/screenshots/slide-02-days.webp" width="152" alt="Days on rock, as tally marks">
-  <img src="docs/screenshots/slide-04-calendar.webp" width="152" alt="The year as a calendar of chalk dots">
-  <img src="docs/screenshots/slide-07-project.webp" width="152" alt="Project of the year">
-  <img src="docs/screenshots/slide-15-personality.webp" width="152" alt="Climbing personality">
-  <img src="docs/screenshots/slide-16-summary.webp" width="152" alt="The summary card">
-</p>
+![The dashboard, then five story cards: days on rock, the year in chalk, project of the year, climbing personality, and the summary](docs/screenshots/overview.webp)
 
 <sub>Screenshots use the built-in demo logbook: every climber, crag, and route in it is made up.</sub>
 
