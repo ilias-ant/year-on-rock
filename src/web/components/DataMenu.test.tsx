@@ -124,7 +124,7 @@ describe('KeyForm', () => {
 });
 
 describe('Setup', () => {
-	it('offers sync, CSV, and demo, with the photo credit', async () => {
+	it('offers CSV, sync, and demo, with the photo credit', async () => {
 		const scrollTo = vi.fn();
 		vi.stubGlobal('scrollTo', scrollTo);
 		let finish: () => void = () => {};
@@ -134,10 +134,10 @@ describe('Setup', () => {
 		await chooseFile([csv]);
 		expect(screen.getByRole('button', { name: 'Importing…' })).toBeTruthy();
 		await act(async () => finish());
-		await click('Load demo data');
+		await click('Demo');
 		expect(sources.loadDemo).toHaveBeenCalled();
 		vi.mocked(sources.loadDemo).mockRejectedValueOnce(new Error('No space left.'));
-		await click('Load demo data');
+		await click('Demo');
 		expect(screen.getByRole('alert').textContent).toBe('No space left.');
 		unmount();
 		expect(scrollTo).toHaveBeenCalledWith(0, 0);

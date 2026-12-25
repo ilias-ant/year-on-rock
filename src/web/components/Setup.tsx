@@ -66,15 +66,15 @@ export function Setup({ onChanged }: { onChanged: () => void }) {
 							<a href="https://www.thecrag.com/en/article/logbookreadapi" target="_blank" rel="noopener noreferrer">
 								Logbook Read API key
 							</a>
-							. It stays in this browser, and notes are never kept.
+							. It only ever goes to theCrag.
 						</p>
 						<KeyForm onChanged={onChanged} inline />
 					</div>
 					<div className="option">
 						<h2>Just looking?</h2>
 						<p>Try it with a made-up climber's year.</p>
-						<button className="btn btn--ghost" disabled={!!busy} onClick={() => run('Loading', loadDemo)}>
-							Load demo data
+						<button className="btn btn--light" disabled={!!busy} onClick={() => run('Loading', loadDemo)}>
+							Demo
 						</button>
 					</div>
 				</div>

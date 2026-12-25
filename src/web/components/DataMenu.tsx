@@ -98,7 +98,7 @@ export function KeyForm({
 				<input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} disabled={!!busy} /> Remember on this
 				device
 			</label>
-			<button className={`btn btn--primary${compact ? ' btn--sm' : ''}`} type="submit" disabled={!!busy || !key.trim()}>
+			<button className={`btn btn--light${compact ? ' btn--sm' : ''}`} type="submit" disabled={!!busy || !key.trim()}>
 				{busy ? `${busy}…` : inline ? 'Sync' : 'Sync my logbook'}
 			</button>
 			{error && (

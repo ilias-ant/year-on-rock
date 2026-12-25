@@ -17,9 +17,9 @@ afterEach(() => {
 describe('App', () => {
 	it('shows the landing page at once for a new visitor', async () => {
 		render(<App hinted={false} />);
-		expect(screen.getByRole('button', { name: 'Load demo data' })).toBeTruthy();
+		expect(screen.getByRole('button', { name: 'Demo' })).toBeTruthy();
 		await settle();
-		expect(screen.getByRole('button', { name: 'Load demo data' })).toBeTruthy();
+		expect(screen.getByRole('button', { name: 'Demo' })).toBeTruthy();
 	});
 
 	it('waits for a returning visitor’s logbook, then opens the year from the URL', async () => {
