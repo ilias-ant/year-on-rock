@@ -30,6 +30,8 @@ await story.goto(base);
 await story.getByRole('button', { name: /Play the story/ }).click();
 const count = await story.locator('.story__bar').count();
 await story.keyboard.press('Space'); // pause autoplay
+// Shots are of the slide alone, without the player's progress bars and buttons.
+await story.addStyleTag({ content: '.story__bars, .story__top { display: none !important; }' });
 for (let i = 0; i < count; i++) {
 	await story.waitForTimeout(250);
 	const id = await story.locator('.story .slide').getAttribute('data-slide');

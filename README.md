@@ -1,87 +1,76 @@
 # Year on Rock
 
-Like Spotify Wrapped, but for your climbing year: your year on rock, chalked onto stone, from your [theCrag](https://www.thecrag.com) logbook.
+**Like Spotify Wrapped, but for your climbing year.** Turn your [theCrag](https://www.thecrag.com) logbook into a story, chalked onto stone, that you can share.
 
-It reads your logbook through theCrag's supporter API, or from a CSV export you upload. It then builds a story of your year: days out, vertical metres, top crags, trips, how you ticked, your project of the year, hardest send, grade pyramid, unfinished business, rock DNA, rope crew, and a climbing personality. Every slide sits on its own rock (limestone, tufa, sandstone, granite, basalt, gritstone) with hand-chalked marks: tally counts, circled grades, chalky handprints, and climbing-tape labels. Play it full-screen as a story, browse it as a dashboard, or save the summary as a 1080×1920 image.
+**[Try it →](https://year-on-rock.dark-cherry-4abe.workers.dev)** Free, no sign-up. Your logbook never leaves your browser.
+
+![The dashboard](docs/screenshots/dashboard.webp)
 
 <p>
-  <img src="docs/screenshots/slide-08-project.png" width="200" alt="Project of the year slide">
-  <img src="docs/screenshots/slide-06-travel.png" width="200" alt="On the road slide">
-  <img src="docs/screenshots/slide-15-personality.png" width="200" alt="Climbing personality slide">
-  <img src="docs/screenshots/slide-16-summary.png" width="200" alt="Summary card">
+  <img src="docs/screenshots/slide-02-days.webp" width="152" alt="Days on rock, as tally marks">
+  <img src="docs/screenshots/slide-04-calendar.webp" width="152" alt="The year as a calendar of chalk dots">
+  <img src="docs/screenshots/slide-07-project.webp" width="152" alt="Project of the year">
+  <img src="docs/screenshots/slide-15-personality.webp" width="152" alt="Climbing personality">
+  <img src="docs/screenshots/slide-16-summary.webp" width="152" alt="The summary card">
 </p>
 
-![Dashboard](docs/screenshots/dashboard.png)
+<sub>Screenshots use the built-in demo logbook: every climber, crag, and route in it is made up.</sub>
 
-_Screenshots use the built-in demo logbook; every climber, crag and route in it is made up._
+## What you get
 
-## Use it
+Up to sixteen cards, each on its own rock (limestone, tufa, sandstone, granite, basalt, gritstone), marked in chalk:
 
-Open the app and pick a data source:
+- **The numbers:** days out as tally marks, vertical metres in El Capitans, and a calendar of every day on rock.
+- **The climbs:** your hardest send, your project of the year, unfinished business, and a grade pyramid.
+- **The habits:** home crags, rope crew, style mix, how you ticked, and your rock DNA.
+- **The verdict:** a climbing personality, such as The Projector, The Onsight Hunter, or The Metre Machine, with the evidence behind it.
 
-- **Sync with theCrag**: paste your own [Logbook Read API key](https://www.thecrag.com/en/article/logbookreadapi) (a theCrag supporter feature). The app reads your logbook one page a second, only when you press Sync.
-- **Upload a CSV export**: [export your logbook](https://www.thecrag.com/en/article/exportlogbook) from theCrag as CSV and choose the file. It's parsed in your browser and never uploaded.
-- **Demo data**: a made-up climber, if you just want to look around.
+Play them as a full-screen story, browse them as a dashboard, or save any card as a 1080×1920 image, ready for an Instagram story.
+
+## Bring your logbook
+
+| Option   | How                                                                                                                                                       |
+| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Sync** | Paste your [Logbook Read API key](https://www.thecrag.com/en/article/logbookreadapi) (a theCrag supporter feature). Pages are read one a second.          |
+| **CSV**  | [Export your logbook](https://www.thecrag.com/en/article/exportlogbook) from theCrag and choose the file. It's parsed in your browser and never uploaded. |
+| **Demo** | A made-up climber's year, to look around.                                                                                                                 |
 
 ## Privacy
 
-- Your logbook is kept in **your browser** (IndexedDB), never on the server. *Data → Clear data* removes it, along with any remembered key.
-- Ascent comments and private notes are dropped as each page arrives, before anything is saved.
-- Your API key goes from your browser to the app's one server route, which forwards it to theCrag for that single page and stores nothing. It's remembered on your device only if you tick *Remember on this device*.
-- The server is a stateless pass-through to one fixed theCrag endpoint. It never logs keys, and error messages never echo theCrag's response.
+- Your logbook lives in **your browser** (IndexedDB). _Data → Clear data_ removes it, and any remembered key.
+- Notes and comments are dropped as each page arrives, before anything is saved.
+- The server is a stateless pass-through to one fixed theCrag endpoint. It stores and logs nothing, is rate-limited, and never echoes theCrag's responses.
+- Your key is remembered on your device only if you tick _Remember on this device_.
 
-## Run it locally
+## Run it
 
-You need Node 24 or newer.
+Node 24 or newer.
 
 ```bash
 npm install
-npm run dev               # http://localhost:5180
+npm run dev        # http://localhost:5180
+npm run coverage   # 146 tests, 100% coverage
+npm run deploy     # build, then deploy to Cloudflare Workers
 ```
 
-For a production-style run: `npm run build && npm start` (serves on http://127.0.0.1:5180).
-
-## Deploy to Cloudflare
-
-The app runs on Cloudflare Workers: the built site is served as static assets, and `server/worker.ts` handles `/api/*`. No database, KV or secrets are needed, and a personal deployment should fit comfortably in the free plan.
-
-```bash
-npx wrangler login        # once
-npm run deploy            # build + wrangler deploy
-```
-
-`npm run preview:cf` runs the same Worker locally on http://localhost:8787. Configuration lives in `wrangler.jsonc`, and security headers (CSP and friends) in `public/_headers`.
+`npm run build && npm start` serves a production build locally. The Worker needs no database, KV, or secrets: see `wrangler.jsonc`, and `public/_headers` for the CSP.
 
 ## How it works
 
-| Path | What lives there |
-| --- | --- |
-| `src/shared/normalize.ts` | theCrag API and CSV rows → one `Ascent` shape |
-| `src/shared/grades.ts` | Grade → theCrag's universal difficulty score (French, Font, YDS, V, Ewbank), so grades compare across systems |
-| `src/shared/yearReview.ts` | The year-in-review engine: pure function, ascents in, `YearReview` out |
-| `src/web/slides.tsx` | Every story slide, as a 9:16 poster sized in container units |
-| `src/shared/csv.ts` | theCrag CSV export → ascents, in the browser |
-| `src/web/data/` | Browser storage (IndexedDB) and the sync / CSV / demo sources |
-| `server/` | One Hono route, `GET /api/thecrag/ascents?page=`: a stateless pass-through to theCrag, run by Node locally or by Cloudflare Workers |
-
-The slides are sized in container query units, so the same component renders as a dashboard tile, a full-screen story, and a 1080×1920 image. That is deliberate: they are the storyboard for the planned **video** version, which can render the same React components frame by frame (for example with Remotion).
-
-### Highlights and how they're decided
-
-- **Project of the year**: the route you sent this year that took the most sessions, counting work from earlier years. A send after an earlier send is a repeat, not a project.
-- **Unfinished business**: the route you worked most this year without ever sending it.
-- **Hardest send**: the hardest clean ascent in the discipline you logged most, so a boulder grade is never compared with a sport grade.
-- **Trips**: runs of climbing days at least 150 km from your most-visited crag.
-- **Personality**: the strongest of a handful of archetypes (The Projector, The Onsight Hunter, The Globetrotter, The Metre Machine, The Local Legend, The Boulder Gremlin, The Gear Wizard, The Weekend Warrior), with the evidence shown on the slide.
-
-## Develop
-
-```bash
-npm test                          # unit tests (Vitest)
-npm run check                     # TypeScript
-node scripts/screenshot.mjs       # screenshots of a running app into ./screenshots
+```
+theCrag API / CSV ──▶ normalize.ts ──▶ yearReview.ts ──▶ slides.tsx ──▶ story · dashboard · PNG
+                      one Ascent shape  pure: ascents in,   9:16 posters in
+                      notes dropped     YearReview out      container units
 ```
 
-## Credits and licence
+| Path          | What lives there                                                                               |
+| ------------- | ---------------------------------------------------------------------------------------------- |
+| `src/shared/` | Parsing, grades on theCrag's universal scale (French, Font, YDS, V, Ewbank), the review engine |
+| `src/web/`    | React app: slides, story player, dashboard, image export, browser storage                      |
+| `server/`     | One Hono route, `GET /api/thecrag/ascents?page=`, run by Node locally or by Cloudflare Workers |
 
-Grade score ladders and some parsing rules are adapted from [crag-stats](https://github.com/Luen/crag-stats) (AGPL-3.0), so this project is AGPL-3.0 too. Climbing data comes from your own theCrag logbook. This project isn't affiliated with theCrag.
+Because the slides are sized in container units, one component renders as a tile, a full-screen story, and an exported image. They double as the storyboard for a planned video version.
+
+## Credits
+
+Grade ladders and some parsing rules are adapted from [crag-stats](https://github.com/Luen/crag-stats), so Year on Rock is [AGPL-3.0](LICENSE) too. The landing photo is an adaptation of [“Reach”](https://www.flickr.com/photos/sfpitman/2410899837/) by S. F. Pitman, under [CC BY-NC-SA 2.0](https://creativecommons.org/licenses/by-nc-sa/2.0/). Not affiliated with theCrag.
