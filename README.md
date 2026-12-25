@@ -3,6 +3,12 @@
 </p>
 
 <p align="center">
+  <a href="./LICENSE"><img alt="License: AGPL-3.0" src="https://img.shields.io/github/license/ilias-ant/year-on-rock?color=f6d77a" /></a>
+  <a href="https://github.com/ilias-ant/year-on-rock/tags"><img alt="Latest version" src="https://img.shields.io/github/v/tag/ilias-ant/year-on-rock?color=f6d77a&label=version" /></a>
+  <a href="https://year-on-rock.dark-cherry-4abe.workers.dev"><img alt="Live on Cloudflare Workers" src="https://img.shields.io/badge/live-Cloudflare%20Workers-f38020?logo=cloudflare&logoColor=white" /></a>
+</p>
+
+<p align="center">
   <strong>Like Spotify Wrapped, but for your climbing year.</strong><br />
   Turn your <a href="https://www.thecrag.com">theCrag</a> or <a href="https://www.8a.nu">8a.nu</a> logbook into a story, chalked onto stone, that you can share.
 </p>
