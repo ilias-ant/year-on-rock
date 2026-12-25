@@ -707,7 +707,6 @@ export function Summary({ w }: { w: YearReview }) {
 				</ol>
 			</div>
 			<div className="summary__foot rise" style={d(1)}>
-				<Tally n={Math.min(t.days, 30)} max={30} className="summary__tally" />
 				<span>Logged on theCrag</span>
 			</div>
 		</div>
