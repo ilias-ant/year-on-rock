@@ -598,12 +598,23 @@ function projects(all: Ascent[], year: number) {
 
 const DISCIPLINES: Discipline[] = ['sport', 'trad', 'boulder', 'other'];
 
-/** One pyramid of graded sends per discipline, biggest pyramid first. */
+/** Onsight beats flash beats any other send. */
+const styleRank = (a: Ascent) => (a.kind === 'onsight' ? 0 : a.kind === 'flash' ? 1 : 2);
+
+/**
+ * One pyramid of graded routes per discipline, biggest pyramid first. Each route counts once, in its
+ * best style: a route onsighted in June and repeated in August is one first-go route, not two sends.
+ */
 function gradePyramid(sends: Ascent[]): YearReview['pyramid'] {
+	const best = new Map<string, Ascent>();
+	for (const a of sends) {
+		const seen = best.get(a.route.id);
+		if (!seen || styleRank(a) < styleRank(seen)) best.set(a.route.id, a);
+	}
 	const pyramid: YearReview['pyramid'] = [];
 	for (const discipline of DISCIPLINES) {
 		const rows = new Map<string, YearReview['pyramid'][number]['rows'][number]>();
-		for (const a of sends) {
+		for (const a of best.values()) {
 			if (a.route.discipline !== discipline || a.route.score == null || !a.route.grade) continue;
 			// `6a/a+` and `6a+/b` join the bucket of their first grade.
 			const grade = firstGrade(a.route.grade) || a.route.grade;
@@ -614,8 +625,8 @@ function gradePyramid(sends: Ascent[]): YearReview['pyramid'] {
 		}
 		if (rows.size) pyramid.push({ discipline, rows: [...rows.values()].sort((a, b) => b.score - a.score) });
 	}
-	const sendsIn = (p: YearReview['pyramid'][number]) => p.rows.reduce((s, r) => s + r.count, 0);
-	return pyramid.sort((a, b) => sendsIn(b) - sendsIn(a));
+	const routesIn = (p: YearReview['pyramid'][number]) => p.rows.reduce((s, r) => s + r.count, 0);
+	return pyramid.sort((a, b) => routesIn(b) - routesIn(a));
 }
 
 function monthsOf(ascents: Ascent[]): YearReview['months'] {

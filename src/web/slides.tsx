@@ -466,12 +466,12 @@ export function buildSlides(w: YearReview, site = 'theCrag'): SlideDef[] {
 			label: 'Grade pyramid',
 			render: () => {
 				const p = w.pyramid[0];
-				const sends = p.rows.reduce((s, r) => s + r.count, 0);
+				const routes = p.rows.reduce((s, r) => s + r.count, 0);
 				return (
 					<>
 						<p className="label rise" style={d(0.1)}>Your {p.discipline} pyramid</p>
 						<h2 className="chalk-text headline rise" style={d(0.2)}>
-							{plural(sends, 'send')}, {plural(p.rows.length, 'grade')}
+							{plural(routes, 'route')}, {plural(p.rows.length, 'grade')}
 						</h2>
 						<div className="rise" style={d(0.3)}>
 							<Pyramid rows={p.rows} />

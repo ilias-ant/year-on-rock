@@ -185,6 +185,24 @@ describe('computeYearReview', () => {
 		expect(w.pyramid[0].rows).toEqual([expect.objectContaining({ grade: '6a', count: 2 })]);
 	});
 
+	it('counts each route once in the pyramid, in its best style', () => {
+		const w = computeYearReview(
+			[
+				ascent({ date: '2026-03-01', tick: 'Red point' }, { id: 'a' }),
+				ascent({ date: '2026-03-02', tick: 'Onsight' }, { id: 'b' }),
+				ascent({ date: '2026-03-03', tick: 'Red point' }, { id: 'b' }),
+				ascent({ date: '2026-03-04', tick: 'Red point' }, { id: 'c' }),
+				ascent({ date: '2026-03-05', tick: 'Flash' }, { id: 'c' }),
+				ascent({ date: '2026-03-06', tick: 'Onsight' }, { id: 'c' })
+			],
+			null,
+			2026
+		);
+		// Three routes, two of them first go; the six sends still count in the totals.
+		expect(w.pyramid[0].rows).toEqual([expect.objectContaining({ count: 3, firstGo: 2 })]);
+		expect(w.totals.sends).toBe(6);
+	});
+
 	it('detects trips far from the home crag', () => {
 		const away = { id: 'c9', name: 'Faraway Canyon', url: null, lat: 42.3, lon: 0.1 };
 		const all = [

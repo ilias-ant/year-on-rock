@@ -128,7 +128,7 @@ describe('slides', () => {
 
 		// Sixteen grades: the hardest thirteen, then one row for the climber's three easiest.
 		const sixteen = pyramidOf(16);
-		expect(sixteen.text).toContain('136 sends, 16 grades');
+		expect(sixteen.text).toContain('136 routes, 16 grades');
 		expect(sixteen.shown).toHaveLength(14);
 		expect(sixteen.shown.at(-1)).toEqual(['≤g13', 14 + 15 + 16]);
 		expect(sixteen.shown.reduce((s, [, n]) => s + (n as number), 0)).toBe(136);
