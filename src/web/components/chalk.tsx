@@ -1,5 +1,5 @@
 /**
- * The "chalk on stone" material library: procedural rock surfaces, a chalk-grain filter and
+ * The "chalk on stone" material library: procedural rock surfaces, chalk-grain filters for charts, and
  * hand-drawn marks (tallies, circles, underlines, handprints, climbing tape).
  *
  * Everything is SVG drawn in a fixed viewBox, so it scales with the slide and looks the same
@@ -14,16 +14,7 @@ export type { Rock } from '../rockTexture.ts';
 export function ChalkDefs() {
 	return (
 		<svg className="chalk-defs" aria-hidden="true" width="0" height="0">
-			{/* Chalk grain: wobble the edges, then eat sparse random holes out of the strokes. Denser holes
-			    read as static once Instagram recompresses a shared card. */}
-			<filter id="chalk" x="-5%" y="-10%" width="110%" height="120%">
-				<feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="4" result="wobble" />
-				<feDisplacementMap in="SourceGraphic" in2="wobble" scale="1.6" xChannelSelector="R" yChannelSelector="G" result="shaky" />
-				<feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="1" seed="9" result="grain" />
-				<feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.7 2.25" result="holes" />
-				<feComposite in="shaky" in2="holes" operator="in" />
-			</filter>
-			{/* A softer version for charts and hand-drawn marks. */}
+			{/* Chalk grain for charts and hand-drawn marks: eat random holes out of the strokes. */}
 			{/* Generous region: WebKit measures it from the shape without its stroke, so a tight one clips thick strokes such as the donut ring. */}
 			<filter id="chalk-soft" x="-15%" y="-15%" width="130%" height="130%">
 				<feTurbulence type="fractalNoise" baseFrequency="1.2" numOctaves="1" seed="2" result="grain" />

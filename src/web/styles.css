@@ -110,12 +110,11 @@ button {
 	overflow: hidden;
 }
 
-/* Written in chalk: Anton, white, grainy edges. */
+/* The display face: Anton in chalk white, with clean, sharp edges. */
 .chalk-text {
 	font-family: var(--display);
 	font-weight: 400;
 	color: var(--chalk);
-	filter: url(#chalk);
 	letter-spacing: 0.01em;
 }
 .chalk-text.accent,
@@ -557,7 +556,6 @@ code {
 }
 .years button.is-active {
 	color: var(--chalk);
-	filter: url(#chalk);
 }
 .years button.is-active::after {
 	content: '';
@@ -1148,7 +1146,6 @@ code {
 	text-transform: none;
 	color: var(--chalk-dim);
 	margin-top: 1.5cqw;
-	filter: none;
 }
 .stars {
 	color: var(--accent);
@@ -1156,7 +1153,6 @@ code {
 	letter-spacing: 1cqw;
 	vertical-align: middle;
 	margin-left: 3cqw;
-	filter: url(#chalk);
 }
 
 /* Hand-drawn marks */
@@ -1424,7 +1420,6 @@ code {
 	height: 72cqw;
 	margin-top: 6cqw;
 	align-items: end;
-	filter: url(#chalk-soft);
 }
 .month-bar {
 	display: flex;
@@ -1439,6 +1434,8 @@ code {
 	border-radius: 2cqw 1cqw 0.5cqw 0.8cqw;
 	background: color-mix(in srgb, var(--chalk) 85%, transparent);
 	min-height: 0.8cqw;
+	/* Grain on the bars only: the numbers and month letters stay sharp. */
+	filter: url(#chalk-soft);
 }
 .month-bar.is-peak .month-bar__fill {
 	background: var(--accent);
