@@ -10,8 +10,10 @@ import { day, fmt, monthShort, noun, plural, splitName, useCountUp } from './lib
 function peakCaption(months: YearReview['months'], peak: number): string {
 	const { days, ascents } = months[peak];
 	const tied = months.some((m) => m.month !== peak && m.days === days);
+	// A number never wraps away from its noun.
+	const keep = (n: number, one: string) => plural(n, one).replace(' ', '\u00a0');
 	return tied
-		? `${monthShort(peak)} led: ${plural(days, 'day')}, ${plural(ascents, 'log')}`
+		? `${monthShort(peak)} led: ${keep(days, 'day')}, ${keep(ascents, 'log')}`
 		: `${monthShort(peak)} led with ${plural(days, 'day')}`;
 }
 
@@ -188,10 +190,10 @@ function mixHeadline(mix: StyleShare[]): [string, string | null] {
 	const [a, b, c] = mix;
 	if (a.percent >= 80) {
 		const rest = mix.slice(1).map((m) => m.label.toLowerCase());
-		return [
-			`A ${STYLE_PEOPLE[a.discipline]} through and through.`,
-			rest.length ? `With a little ${rest.join(' and ')} on the side.` : `Every log this year was ${a.detail ?? a.label.toLowerCase()}.`
-		];
+		// "Through and through" only when nothing else was logged; a little on the side makes it "at heart".
+		return rest.length
+			? [`A ${STYLE_PEOPLE[a.discipline]} at heart.`, `With a little ${rest.join(' and ')} on the side.`]
+			: [`A ${STYLE_PEOPLE[a.discipline]} through and through.`, `Every log this year was ${a.detail ?? a.label.toLowerCase()}.`];
 	}
 	if (c && c.percent >= 15) return ['A true all-rounder.', `${a.label}, ${b.label.toLowerCase()}, and ${c.label.toLowerCase()}, all in one year.`];
 	if (b.percent >= 35) return [`${a.label} and ${b.label.toLowerCase()}, side by side.`, null];
@@ -518,7 +520,7 @@ export function buildSlides(w: YearReview, site = 'theCrag'): SlideDef[] {
 				</div>
 				<div className="stat-row rise" style={d(0.8)}>
 					<span><b>{Math.round(w.weekendShare * 100)}%</b> weekends</span>
-					{w.bestDay && <span><b>{dayLoad(w.bestDay)}</b> on your biggest day ({day(w.bestDay.date)})</span>}
+					{w.bestDay && w.bestDay.ascents > 1 && <span><b>{dayLoad(w.bestDay)}</b> on your biggest day ({day(w.bestDay.date)})</span>}
 				</div>
 			</>
 		)
@@ -637,8 +639,9 @@ export function buildSlides(w: YearReview, site = 'theCrag'): SlideDef[] {
 			id: 'dna',
 			rock: 'limestone',
 			chalk: 'green',
-			label: 'Rock DNA',
-			render: () => (
+			label: w.dna.length ? 'Rock DNA' : 'Classics',
+			render: () =>
+				w.dna.length ? (
 				<>
 					<p className="label rise" style={d(0.1)}>Your rock DNA</p>
 					<div className="dna">
@@ -665,7 +668,24 @@ export function buildSlides(w: YearReview, site = 'theCrag'): SlideDef[] {
 						</p>
 					)}
 				</>
-			)
+				) : (
+					// No rock tags to read: the classics carry the card on their own.
+					<>
+						<p className="label rise" style={d(0.1)}>Your classics</p>
+						<p className="chalk-text giant rise" style={d(0.2)}>{fmt(w.classics.count)}</p>
+						<p className="hand rise" style={d(0.35)}>
+							{noun(w.classics.count, 'classic')} ticked: three-star routes, and climbs you rated classic.
+						</p>
+						<ol className="rank rise" style={d(0.5)}>
+							{w.classics.best.map((c, i) => (
+								<li key={c.ascentId} className="rise" style={d(0.6 + i * 0.12)}>
+									<span className="rank__name">{splitName(c.route)[0]}</span>
+									<span className="rank__value">{c.grade}</span>
+								</li>
+							))}
+						</ol>
+					</>
+				)
 		}
 	);
 

@@ -88,8 +88,14 @@ export function Dashboard({
 					<p className="hand hero__hand">{name ? `${name}, this was your` : 'This was your'}</p>
 					<h1 className="chalk-text hero__title">{w.year}</h1>
 					<p className="hero__lede">
-						{plural(w.totals.days, 'day')} on rock, {plural(w.totals.ascents, 'log')} and {plural(w.totals.metres, 'metre')} of
-						climbing.
+						{plural(w.totals.days, 'day')} on rock
+						{w.totals.metres > 0 ? (
+							<>
+								, {plural(w.totals.ascents, 'log')} and {plural(w.totals.metres, 'metre')} of climbing.
+							</>
+						) : (
+							<> and {plural(w.totals.ascents, 'log')}.</>
+						)}
 					</p>
 					<div className="hero__actions">
 						<button className="btn btn--primary" onClick={() => setOpen(0)}>

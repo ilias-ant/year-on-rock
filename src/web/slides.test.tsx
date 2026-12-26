@@ -106,13 +106,15 @@ describe('slides', () => {
 		const months = BASE.months.map((m) => ({ ...m, days: 0, ascents: 0 }));
 		months[4] = { ...months[4], days: 7, ascents: 12 };
 		months[9] = { ...months[9], days: 7, ascents: 14 };
-		expect(renderAll(variant({ months, peakMonth: 9 })).months).toContain('Oct led: 7 days, 14 logs');
+		expect(renderAll(variant({ months, peakMonth: 9 })).months).toContain('Oct led: 7\u00a0days, 14\u00a0logs');
 		months[4] = { ...months[4], days: 1, ascents: 1 };
 		expect(renderAll(variant({ months, peakMonth: 9 })).months).toContain('Oct led with 7 days');
 		const single = months.map((m) => ({ ...m, days: m.month === 0 ? 1 : 0 }));
 		expect(renderAll(variant({ months: single, peakMonth: 0 })).months).toContain('Jan led with 1 day');
 		const bestDay = { date: `${BASE.year}-06-27`, ascents: 5, sends: 1, metres: 90, crag: 'Sunny Wall', routes: ['a', 'b'] };
 		expect(renderAll(variant({ bestDay })).months).toContain('5 logs on 2 routes on your biggest day');
+		// Every day had one log: there is no biggest day to speak of.
+		expect(renderAll(variant({ bestDay: { ...bestDay, ascents: 1, routes: ['a'] } })).months).not.toContain('biggest day');
 	});
 
 	it('shows every grade, shrinking the rows past ten and folding only the easiest past fourteen', () => {
@@ -219,9 +221,9 @@ describe('slides', () => {
 
 	it('words the style mix for specialists, pairs, all-rounders, and mostly-one climbers', () => {
 		const mix = (styleMix: StyleShare[]) => renderAll(variant({ styleMix })).styles;
-		expect(mix([share('sport', 100)])).toContain('Every log this year was sport.');
+		expect(mix([share('sport', 100)])).toMatch(/A sport climber through and through\..*Every log this year was sport\./);
 		expect(mix([share('other', 100, { detail: 'aid' })])).toContain('Every log this year was aid.');
-		expect(mix([share('sport', 85), share('trad', 15)])).toContain('With a little trad on the side.');
+		expect(mix([share('sport', 85), share('trad', 15)])).toMatch(/A sport climber at heart\..*With a little trad on the side\./);
 		expect(mix([share('sport', 50), share('trad', 30), share('boulder', 20)])).toContain('A true all-rounder.');
 		expect(mix([share('sport', 60), share('trad', 40, { hardest: climb({ grade: '6c' }) })])).toContain('hardest 6c');
 		expect(mix([share('sport', 70), share('trad', 20), share('other', 10)])).toContain('Mostly sport.');
@@ -230,8 +232,15 @@ describe('slides', () => {
 	it('shows rock DNA and classics on their own', () => {
 		const dnaOnly = renderAll(variant({ dna: [{ category: 'Aspect', value: 'N', share: 0.6 }], classics: { count: 0, best: [] } }));
 		expect(dnaOnly.dna).toContain('N-facing');
-		const classicsOnly = renderAll(variant({ dna: [], classics: { count: 1, best: [climb({ route: 'Goat Roof' })] } }));
-		expect(classicsOnly.dna).toContain('1 classic ticked, including Goat Roof.');
+		const both = renderAll(
+			variant({ dna: [{ category: 'Rock', value: 'Limestone', share: 1 }], classics: { count: 1, best: [climb({ route: 'Goat Roof' })] } })
+		);
+		expect(both.dna).toContain('1 classic ticked, including Goat Roof.');
+		// Without rock tags, the classics carry the card: their count, and the best of them with grades.
+		const best = [climb({ ascentId: 'x', route: 'Goat Roof', grade: '7b' }), climb({ ascentId: 'y', route: 'Kid Goat', grade: '6a' })];
+		const classicsOnly = renderAll(variant({ dna: [], classics: { count: 2, best } }));
+		expect(classicsOnly.dna).toBe('Your classics2classics ticked: three-star routes, and climbs you rated classic.Goat Roof7bKid Goat6a');
+		expect(buildSlides(variant({ dna: [], classics: { count: 2, best } })).find((s) => s.id === 'dna')!.label).toBe('Classics');
 	});
 
 	it('shows ungraded sends with a placeholder grade, and a one-day calendar', () => {

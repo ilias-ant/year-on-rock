@@ -1075,6 +1075,7 @@ code {
 	line-height: 1.02;
 	margin: 3cqw 0;
 	overflow-wrap: break-word;
+	text-wrap: balance;
 }
 .slide .hand {
 	font-size: 7.4cqw;

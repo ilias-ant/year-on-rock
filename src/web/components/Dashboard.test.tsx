@@ -31,6 +31,12 @@ describe('Dashboard', () => {
 		fireEvent.click(screen.getByRole('button', { name: '2025' }));
 		expect(onYear).toHaveBeenCalledWith(2025);
 		expect(document.querySelector('.foot')?.textContent).toContain('demo data');
+		expect(document.querySelector('.hero__lede')?.textContent).toMatch(/^\d+ days on rock, \d+ logs and [\d,]+ metres of climbing\.$/);
+	});
+
+	it('leaves metres out of the hero when the logbook has no heights', () => {
+		renderDashboard({ w: { ...review, totals: { ...review.totals, days: 6, ascents: 7, metres: 0 } } });
+		expect(document.querySelector('.hero__lede')?.textContent).toBe('6 days on rock and 7 logs.');
 	});
 
 	it('words the hero for a nameless climber with no facts and no sync time', () => {
