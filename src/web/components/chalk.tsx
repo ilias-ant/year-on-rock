@@ -14,12 +14,13 @@ export type { Rock } from '../rockTexture.ts';
 export function ChalkDefs() {
 	return (
 		<svg className="chalk-defs" aria-hidden="true" width="0" height="0">
-			{/* Chalk grain: wobble the edges, then eat random holes out of the strokes. */}
+			{/* Chalk grain: wobble the edges, then eat sparse random holes out of the strokes. Denser holes
+			    read as static once Instagram recompresses a shared card. */}
 			<filter id="chalk" x="-5%" y="-10%" width="110%" height="120%">
 				<feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="4" result="wobble" />
 				<feDisplacementMap in="SourceGraphic" in2="wobble" scale="1.6" xChannelSelector="R" yChannelSelector="G" result="shaky" />
 				<feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="1" seed="9" result="grain" />
-				<feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.7 1.85" result="holes" />
+				<feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.7 2.25" result="holes" />
 				<feComposite in="shaky" in2="holes" operator="in" />
 			</filter>
 			{/* A softer version for charts and hand-drawn marks. */}
