@@ -1,6 +1,6 @@
 /**
  * Smaller copies of the landing photo for its srcset, so phones don't download the 700px original.
- * Run after changing src/web/assets/clipping.webp: node scripts/clipping-sizes.mjs
+ * Run after rebuilding src/web/assets/clipping.webp (scripts/clipping-photo.mjs): node scripts/clipping-sizes.mjs
  */
 import { createRequire } from 'node:module';
 

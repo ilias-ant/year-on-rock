@@ -302,7 +302,8 @@ button {
 .setup__art {
 	margin: 0;
 	justify-self: center;
-	width: min(100%, 25rem, 41vh);
+	/* As tall as the text beside it: the photo is 7:10. */
+	width: min(100%, 21rem, 34vh);
 	pointer-events: none;
 }
 .setup__art img {
@@ -324,7 +325,7 @@ button {
 /* Short laptop screens: keep the photo no taller than the text beside it. */
 @media (max-height: 640px) {
 	.setup__art {
-		width: min(100%, 30vh);
+		width: min(100%, 25vh);
 	}
 }
 /* Narrow screens: the text runs full width over the photo, which sits large and faded behind the title
@@ -345,7 +346,7 @@ button {
 		z-index: 0;
 		top: calc(-1 * var(--pad-top));
 		right: calc(-1 * var(--pad-x));
-		width: min(70vw, 25rem);
+		width: min(76vw, 27rem);
 	}
 	.setup__art img {
 		transform: translate(6%, -5%);
