@@ -676,7 +676,7 @@ export function buildSlides(w: YearReview, site = 'theCrag'): SlideDef[] {
 						<p className="hand rise" style={d(0.35)}>
 							{noun(w.classics.count, 'classic')} ticked: three-star routes, and climbs you rated classic.
 						</p>
-						<ol className="rank rise" style={d(0.5)}>
+						<ol className="rank rank--from-1 rise" style={d(0.5)}>
 							{w.classics.best.map((c, i) => (
 								<li key={c.ascentId} className="rise" style={d(0.6 + i * 0.12)}>
 									<span className="rank__name">{splitName(c.route)[0]}</span>

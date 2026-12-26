@@ -1332,6 +1332,10 @@ code {
 	display: grid;
 	gap: 2.2cqw;
 }
+/* The crags list starts at 2, under the home crag; a list of its own starts at 1. */
+.rank--from-1 {
+	counter-reset: rank 0;
+}
 .rank li {
 	counter-increment: rank;
 	display: flex;
