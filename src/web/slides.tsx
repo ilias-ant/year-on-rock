@@ -124,6 +124,15 @@ const PINES = Array.from({ length: 14 }, (_, i) => {
 	return `M${x - 2.2} 90 L${x} ${90 - h} L${x + 2.2} 90`;
 }).join(' ');
 
+/** The page's chalk white (--chalk in styles.css). */
+const CHALK_WHITE = '#f3efe6';
+/**
+ * Paint goes in attributes, not CSS classes: image export inlines each element's computed style but
+ * skips the shapes inside an SVG, so class-styled paths came out as solid black silhouettes.
+ * currentColor is the card's chalk colour, set on the SVG itself.
+ */
+const LINE = { fill: 'none', stroke: 'currentColor', strokeLinejoin: 'round', strokeLinecap: 'round' } as const;
+
 /** One sketch of El Capitan per 900 m climbed, chalked in from the ground up; the last one only partly. */
 function ElCaps({ caps }: { caps: number }) {
 	const id = useId();
@@ -141,11 +150,11 @@ function ElCaps({ caps }: { caps: number }) {
 								<path d={EL_CAP} />
 							</clipPath>
 							<g clipPath={`url(#${id}-${i})`}>
-								<rect className="elcap__fill grow-y" style={d(0.6 + i * 0.08)} x="0" y={90 - h} width="110" height={h} />
+								<rect className="elcap__fill grow-y" style={d(0.6 + i * 0.08)} x="0" y={90 - h} width="110" height={h} fill="currentColor" opacity={0.42} />
 							</g>
-							<path className="elcap__line elcap__thin" d={STREAKS} />
-							<path className="elcap__line" d={EL_CAP} />
-							<path className="elcap__line elcap__pines" d={PINES} />
+							<path {...LINE} d={STREAKS} strokeWidth={1} opacity={0.55} />
+							<path {...LINE} d={EL_CAP} strokeWidth={2.2} />
+							<path {...LINE} d={PINES} stroke={CHALK_WHITE} strokeWidth={1.4} opacity={0.75} />
 						</svg>
 					);
 				})}

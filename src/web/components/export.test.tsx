@@ -1,26 +1,36 @@
 // @vitest-environment happy-dom
 import '../../test/dom.ts';
 import { act, fireEvent, render, screen } from '@testing-library/react';
-import { toBlob } from 'html-to-image';
+import { toCanvas } from 'html-to-image';
 import { createRef } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ShareButton } from './ShareButton.tsx';
 import { saveSlideImage, slideBlob } from './SlideFrame.tsx';
 
-vi.mock('html-to-image', () => ({ toBlob: vi.fn() }));
-const toBlobMock = vi.mocked(toBlob);
+vi.mock('html-to-image', () => ({ toCanvas: vi.fn() }));
+const toCanvasMock = vi.mocked(toCanvas);
 const PNG = new Blob(['png'], { type: 'image/png' });
+const ctx = { fillStyle: '', fillRect: vi.fn(), drawImage: vi.fn() };
+/** What the final canvas encodes to. */
+const canvasBlob = vi.fn<() => Blob | null>();
 
-/** A container holding a fake slide with one image. */
-function slideContainer() {
+/** A container holding a fake slide; one image by default. */
+function slideContainer(inner = '<img src="data:," alt="">') {
 	const container = document.createElement('div');
-	container.innerHTML = '<div class="slide"><img src="data:," alt=""></div>';
+	container.innerHTML = `<div class="slide">${inner}</div>`;
 	document.body.append(container);
 	return container;
 }
 
 beforeEach(() => {
-	toBlobMock.mockReset().mockResolvedValue(PNG);
+	toCanvasMock.mockReset().mockImplementation(async () => document.createElement('canvas'));
+	ctx.fillRect.mockReset();
+	ctx.drawImage.mockReset();
+	canvasBlob.mockReset().mockReturnValue(PNG);
+	HTMLCanvasElement.prototype.getContext = vi.fn(() => ctx) as never;
+	HTMLCanvasElement.prototype.toBlob = function (callback: BlobCallback) {
+		callback(canvasBlob());
+	};
 	HTMLImageElement.prototype.decode = vi.fn(async () => {});
 });
 
@@ -34,17 +44,49 @@ describe('slideBlob', () => {
 	it('renders an off-screen copy at story size, then removes it', async () => {
 		const container = slideContainer();
 		expect(await slideBlob(container)).toBe(PNG);
-		const [node, options] = toBlobMock.mock.calls[0];
+		const [node, options] = toCanvasMock.mock.calls[0];
 		expect(node.classList.contains('is-capturing')).toBe(true);
 		expect(options).toEqual({ canvasWidth: 1080, canvasHeight: 1920, pixelRatio: 1 });
+		expect(ctx.fillRect).toHaveBeenCalledWith(0, 0, 1080, 1920);
 		expect(document.querySelectorAll('.slide')).toHaveLength(1);
+	});
+
+	it('draws the rock straight onto the canvas, under the card and cropped to fill it', async () => {
+		const container = slideContainer('<img class="rock" src="data:," alt=""><p>Sends</p>');
+		const rock = container.querySelector('.rock')!;
+		Object.defineProperties(rock, { naturalWidth: { value: 1000 }, naturalHeight: { value: 1000 } });
+		await slideBlob(container);
+		const [node] = toCanvasMock.mock.calls[0];
+		expect(node.querySelector('.rock')).toBeNull();
+		expect(node.style.background).toBe('transparent');
+		const card = await toCanvasMock.mock.results[0].value;
+		expect(ctx.drawImage.mock.calls).toEqual([
+			[rock, -420, 0, 1920, 1920],
+			[card, 0, 0]
+		]);
+	});
+
+	it('keeps the chalk grain the same size on the card when laying it out wider', async () => {
+		const container = slideContainer(
+			'<svg><filter><feTurbulence baseFrequency="0.6 0.3"></feTurbulence><feTurbulence></feTurbulence>' +
+				'<feDisplacementMap scale="1.5"></feDisplacementMap><feGaussianBlur stdDeviation="2"></feGaussianBlur></filter></svg>'
+		);
+		Object.defineProperty(container.querySelector('.slide'), 'offsetWidth', { value: 540 });
+		await slideBlob(container);
+		const [node] = toCanvasMock.mock.calls[0];
+		const attrs = (tag: string, attr: string) => [...node.querySelectorAll(tag)].map((el) => el.getAttribute(attr));
+		expect(attrs('feTurbulence', 'baseFrequency')).toEqual(['0.3 0.15', '']);
+		expect(attrs('feDisplacementMap', 'scale')).toEqual(['3']);
+		expect(attrs('feGaussianBlur', 'stdDeviation')).toEqual(['4']);
+		// The card on the page keeps its own filters.
+		expect(container.querySelector('feTurbulence')!.getAttribute('baseFrequency')).toBe('0.6 0.3');
 	});
 
 	it('gives nothing without a slide, and nothing when rendering fails', async () => {
 		expect(await slideBlob(null)).toBeNull();
 		expect(await slideBlob(document.createElement('div'))).toBeNull();
 		HTMLImageElement.prototype.decode = vi.fn(async () => Promise.reject(new Error('broken image')));
-		toBlobMock.mockRejectedValueOnce(new Error('canvas tainted'));
+		toCanvasMock.mockRejectedValueOnce(new Error('canvas tainted'));
 		expect(await slideBlob(slideContainer())).toBeNull();
 		expect(document.querySelectorAll('[aria-hidden="true"]')).toHaveLength(0);
 	});
@@ -101,9 +143,9 @@ describe('ShareButton', () => {
 		setNavigator(() => true);
 		renderButton();
 		await act(async () => vi.advanceTimersByTime(2500));
-		expect(toBlobMock).toHaveBeenCalledTimes(1);
+		expect(toCanvasMock).toHaveBeenCalledTimes(1);
 		await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Share' })));
-		expect(toBlobMock).toHaveBeenCalledTimes(1);
+		expect(toCanvasMock).toHaveBeenCalledTimes(1);
 		const file: File = share.mock.calls[0][0].files[0];
 		expect([file.name, file.type]).toEqual(['card.png', 'image/png']);
 	});
@@ -125,7 +167,7 @@ describe('ShareButton', () => {
 	it('retries the render on the next tap when it failed', async () => {
 		share.mockReset().mockResolvedValue(undefined);
 		setNavigator(() => true);
-		toBlobMock.mockResolvedValueOnce(null);
+		canvasBlob.mockReturnValueOnce(null);
 		renderButton();
 		await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Share' })));
 		expect(share).not.toHaveBeenCalled();
