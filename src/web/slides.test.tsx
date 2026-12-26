@@ -102,6 +102,19 @@ describe('slides', () => {
 		expect(text.calendar).toContain('30-day rest');
 	});
 
+	it('names the busiest month, owning up to a tie on days', () => {
+		const months = BASE.months.map((m) => ({ ...m, days: 0, ascents: 0 }));
+		months[4] = { ...months[4], days: 7, ascents: 12 };
+		months[9] = { ...months[9], days: 7, ascents: 14 };
+		expect(renderAll(variant({ months, peakMonth: 9 })).months).toContain('Oct led: 7 days, 14 logs');
+		months[4] = { ...months[4], days: 1, ascents: 1 };
+		expect(renderAll(variant({ months, peakMonth: 9 })).months).toContain('Oct led with 7 days');
+		const single = months.map((m) => ({ ...m, days: m.month === 0 ? 1 : 0 }));
+		expect(renderAll(variant({ months: single, peakMonth: 0 })).months).toContain('Jan led with 1 day');
+		const bestDay = { date: `${BASE.year}-06-27`, ascents: 5, sends: 1, metres: 90, crag: 'Sunny Wall', routes: ['a', 'b'] };
+		expect(renderAll(variant({ bestDay })).months).toContain('5 logs on 2 routes on your biggest day');
+	});
+
 	it('shows every grade, shrinking the rows past ten and folding only the easiest past fourteen', () => {
 		const pyramidOf = (n: number) => {
 			const rows = Array.from({ length: n }, (_, i) => ({ grade: `g${i}`, score: 100 - i, band: 3, count: i + 1, firstGo: i % 2 }));

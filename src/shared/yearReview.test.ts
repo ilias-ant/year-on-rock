@@ -203,6 +203,41 @@ describe('computeYearReview', () => {
 		expect(w.totals.sends).toBe(6);
 	});
 
+	it('breaks grade ties toward the higher range, then onsight over flash', () => {
+		const w = computeYearReview(
+			[
+				ascent({ date: '2026-04-01', tick: 'Flash' }, { id: 'flash', name: 'Early Flash', grade: '6a+' }),
+				ascent({ date: '2026-05-01', tick: 'Onsight' }, { id: 'os', name: 'Plain Onsight', grade: '6a+' }),
+				ascent({ date: '2026-06-01', tick: 'Onsight' }, { id: 'range', name: 'Range Onsight', grade: '6a+/b' })
+			],
+			null,
+			2026
+		);
+		expect(w.hardestFirstGo?.route).toBe('Range Onsight');
+		const plain = computeYearReview(
+			[
+				ascent({ date: '2026-04-01', tick: 'Flash' }, { id: 'flash', name: 'Early Flash', grade: '6a+' }),
+				ascent({ date: '2026-05-01', tick: 'Onsight' }, { id: 'os', name: 'Plain Onsight', grade: '6a+' })
+			],
+			null,
+			2026
+		);
+		expect(plain.hardestFirstGo?.route).toBe('Plain Onsight');
+	});
+
+	it('counts the biggest day in routes, saying so when a route got several goes', () => {
+		const day = (routes: string[]) =>
+			computeYearReview(
+				routes.map((id) => ascent({ date: '2026-03-07', tick: 'Hang dog' }, { id, name: `Route ${id}` })),
+				null,
+				2026
+			);
+		const repeats = day(['a', 'a', 'a', 'b', 'c']);
+		expect(repeats.bestDay?.routes).toEqual(['Route a', 'Route b', 'Route c']);
+		expect(repeats.facts).toContain('Your biggest day: 5 logs on 3 routes at Home Crag.');
+		expect(day(['a', 'b', 'c', 'd', 'e']).facts).toContain('Your biggest day: 5 routes at Home Crag.');
+	});
+
 	it('detects trips far from the home crag', () => {
 		const away = { id: 'c9', name: 'Faraway Canyon', url: null, lat: 42.3, lon: 0.1 };
 		const all = [

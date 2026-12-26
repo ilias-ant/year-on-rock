@@ -1,10 +1,19 @@
 import { useId, type CSSProperties, type ReactNode } from 'react';
 import { BANDS } from '../shared/grades.ts';
 import type { ClimbRef, StyleShare, YearReview } from '../shared/yearReview.ts';
-import { EL_CAP_M, MONTHS } from '../shared/yearReview.ts';
+import { dayLoad, EL_CAP_M, MONTHS } from '../shared/yearReview.ts';
 import { BAND_COLORS, Donut, MonthBars, Pyramid, YearCalendar } from './components/charts.tsx';
 import { Circled, Handprint, Holds, Tally, Tape, Underline, type Rock } from './components/chalk.tsx';
 import { day, fmt, monthShort, noun, plural, splitName, useCountUp } from './lib.ts';
+
+/** `Oct led with 7 days`; when another month climbed as many days, the logs decide it and say so. */
+function peakCaption(months: YearReview['months'], peak: number): string {
+	const { days, ascents } = months[peak];
+	const tied = months.some((m) => m.month !== peak && m.days === days);
+	return tied
+		? `${monthShort(peak)} led: ${plural(days, 'day')}, ${plural(ascents, 'log')}`
+		: `${monthShort(peak)} led with ${plural(days, 'day')}`;
+}
 
 /** Coloured chalk for the one highlight on each slide; everything else is white chalk. */
 export const CHALK = {
@@ -502,14 +511,14 @@ export function buildSlides(w: YearReview, site = 'theCrag'): SlideDef[] {
 			<>
 				<p className="label rise" style={d(0.1)}>Month by month</p>
 				<h2 className="chalk-text headline rise" style={d(0.2)}>
-					{w.peakMonth != null ? `${monthShort(w.peakMonth)} led with ${w.months[w.peakMonth].days} days` : 'Your rhythm'}
+					{w.peakMonth != null ? peakCaption(w.months, w.peakMonth) : 'Your rhythm'}
 				</h2>
 				<div className="rise" style={d(0.3)}>
 					<MonthBars months={w.months} peak={w.peakMonth} />
 				</div>
 				<div className="stat-row rise" style={d(0.8)}>
 					<span><b>{Math.round(w.weekendShare * 100)}%</b> weekends</span>
-					{w.bestDay && <span><b>{w.bestDay.ascents}</b> {noun(w.bestDay.ascents, 'route')} on your biggest day ({day(w.bestDay.date)})</span>}
+					{w.bestDay && <span><b>{dayLoad(w.bestDay)}</b> on your biggest day ({day(w.bestDay.date)})</span>}
 				</div>
 			</>
 		)

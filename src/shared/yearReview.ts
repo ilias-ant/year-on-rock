@@ -253,11 +253,18 @@ export function km(a: { lat: number; lon: number }, b: { lat: number; lon: numbe
 	return 2 * 6371 * Math.asin(Math.sqrt(h));
 }
 
-/** Harder first; ties go to first-go ticks, then the earlier date. */
+/** Onsight beats flash beats any other send. */
+const styleRank = (a: Ascent) => (a.kind === 'onsight' ? 0 : a.kind === 'flash' ? 1 : 2);
+
+/** `6a+/b` or `21-22`: a range scores as its lower grade but reaches higher. */
+const isRange = (a: Ascent) => /\/|–|-(?=\d)/.test(a.route.grade ?? '');
+
+/** Harder first; ties go to ranges (`6a+/b` over `6a+`), then onsight, flash, others, then the earlier date. */
 function harder(a: Ascent, b: Ascent): number {
 	return (
 		(b.route.score ?? -1) - (a.route.score ?? -1) ||
-		Number(FIRST_GO.has(b.kind)) - Number(FIRST_GO.has(a.kind)) ||
+		Number(isRange(b)) - Number(isRange(a)) ||
+		styleRank(a) - styleRank(b) ||
 		a.date.localeCompare(b.date)
 	);
 }
@@ -396,6 +403,12 @@ const shortDay = (iso: string) => `${Number(iso.slice(8, 10))} ${SHORT_MONTHS[Nu
 /** Bilingual theCrag names (`Goat Roof/Κατσίκα`) read better as their first half in a sentence. */
 const routeName = (name: string) => name.split('/')[0].trim() || name;
 
+/** `5 routes`, or `6 logs on 2 routes` when some routes got more than one go. */
+export function dayLoad(day: { ascents: number; routes: string[] }): string {
+	const routes = count(day.routes.length, 'route');
+	return day.ascents === day.routes.length ? routes : `${count(day.ascents, 'log')} on ${routes}`;
+}
+
 /**
  * Up to FACT_COUNT one-liners for the hero. Year-specific highlights come first, in priority
  * order; steady facts that any year with a climb can produce fill the rest, so the count only
@@ -424,7 +437,7 @@ function buildFacts(w: Omit<YearReview, 'facts'>): string[] {
 	if (w.longestWeekStreak && w.longestWeekStreak.weeks >= 3)
 		highlights.push(`${w.longestWeekStreak.weeks} weeks in a row with rock under your fingers.`);
 	if (w.bestDay && w.bestDay.ascents >= 5)
-		highlights.push(`Your biggest day: ${w.bestDay.ascents} routes at ${w.bestDay.crag ?? 'the crag'}.`);
+		highlights.push(`Your biggest day: ${dayLoad(w.bestDay)} at ${w.bestDay.crag ?? 'the crag'}.`);
 	if (w.newCrags > 0) highlights.push(`${count(w.newCrags, 'crag')} you'd never climbed at before.`);
 	if (w.classics.count > 0) highlights.push(`${count(w.classics.count, 'classic')} ticked.`);
 	if (w.farthest && w.farthest.km >= 150)
@@ -598,9 +611,6 @@ function projects(all: Ascent[], year: number) {
 
 const DISCIPLINES: Discipline[] = ['sport', 'trad', 'boulder', 'other'];
 
-/** Onsight beats flash beats any other send. */
-const styleRank = (a: Ascent) => (a.kind === 'onsight' ? 0 : a.kind === 'flash' ? 1 : 2);
-
 /**
  * One pyramid of graded routes per discipline, biggest pyramid first. Each route counts once, in its
  * best style: a route onsighted in June and repeated in August is one first-go route, not two sends.
@@ -653,7 +663,7 @@ function bestDayOf(calendar: YearReview['calendar'], byDay: Map<string, Ascent[]
 		sends: best.sends,
 		metres: Math.round(metresOf(list)),
 		crag: mostCommon(list.map((a) => a.crag?.name ?? '')) || null,
-		routes: list.map((a) => a.route.name)
+		routes: uniqueBy(list, (a) => a.route.id).map((a) => a.route.name)
 	};
 }
 
