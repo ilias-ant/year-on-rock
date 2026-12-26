@@ -1489,9 +1489,10 @@ code {
 }
 
 /* Pyramid */
+/* --row-scale shrinks the rows of a pyramid with more than ten grades, so it keeps the same height. */
 .pyramid {
 	display: grid;
-	gap: 1.8cqw;
+	gap: calc(1.8cqw * var(--row-scale, 1));
 	margin-top: 5cqw;
 }
 .pyramid__row {
@@ -1501,7 +1502,8 @@ code {
 	gap: 2.5cqw;
 }
 .pyramid__grade {
-	font-size: 5.4cqw;
+	font-size: calc(5.4cqw * var(--row-scale, 1));
+	line-height: 1.1;
 	text-align: right;
 }
 .pyramid__track {
@@ -1512,7 +1514,7 @@ code {
 .pyramid__bar {
 	position: relative;
 	display: block;
-	height: 6.5cqw;
+	height: calc(6.5cqw * var(--row-scale, 1));
 	border-radius: 1cqw 2cqw 1.4cqw 0.8cqw;
 	overflow: hidden;
 }
@@ -1526,7 +1528,8 @@ code {
 .pyramid__count {
 	font-family: var(--hand);
 	font-weight: 700;
-	font-size: 6cqw;
+	font-size: calc(6cqw * var(--row-scale, 1));
+	line-height: 1.1;
 }
 
 

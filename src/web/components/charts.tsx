@@ -110,11 +110,28 @@ export function Donut({ segments }: { segments: { label: string; value: number; 
 /** Band colours as gym-tape colours: green, blue, yellow, orange, pink. */
 export const BAND_COLORS = ['#a9d98a', '#8cc8ea', '#f3d36b', '#f2a066', '#ef93ba'];
 
-export function Pyramid({ rows, limit = 8 }: { rows: YearReview['pyramid'][number]['rows']; limit?: number }) {
-	const shown = rows.slice(0, limit);
+type PyramidRow = YearReview['pyramid'][number]['rows'][number];
+
+/**
+ * Every grade, up to `limit` rows. Only a year spread over even more grades folds its easiest ones
+ * into a last "≤5c" row (relative to that climber's own grades), so the counts still add up to the
+ * sends in the headline.
+ */
+function pyramidRows(rows: PyramidRow[], limit: number): PyramidRow[] {
+	if (rows.length <= limit) return rows;
+	const easier = rows.slice(limit - 1);
+	const sum = (key: 'count' | 'firstGo') => easier.reduce((s, r) => s + r[key], 0);
+	return [...rows.slice(0, limit - 1), { ...easier[0], grade: `≤${easier[0].grade}`, count: sum('count'), firstGo: sum('firstGo') }];
+}
+
+/** Rows at full size; with more, they shrink so the chart stays this tall. */
+const FULL_ROWS = 10;
+
+export function Pyramid({ rows, limit = 14 }: { rows: PyramidRow[]; limit?: number }) {
+	const shown = pyramidRows(rows, limit);
 	const max = Math.max(1, ...shown.map((r) => r.count));
 	return (
-		<div className="pyramid">
+		<div className="pyramid" style={{ '--row-scale': Math.min(1, FULL_ROWS / shown.length) } as CSSProperties}>
 			{shown.map((r, i) => (
 				<div key={r.grade} className="pyramid__row">
 					<span className="pyramid__grade">{r.grade}</span>

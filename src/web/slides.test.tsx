@@ -102,6 +102,40 @@ describe('slides', () => {
 		expect(text.calendar).toContain('30-day rest');
 	});
 
+	it('shows every grade, shrinking the rows past ten and folding only the easiest past fourteen', () => {
+		const pyramidOf = (n: number) => {
+			const rows = Array.from({ length: n }, (_, i) => ({ grade: `g${i}`, score: 100 - i, band: 3, count: i + 1, firstGo: i % 2 }));
+			const slide = buildSlides(variant({ pyramid: [{ discipline: 'sport', rows }] })).find((s) => s.id === 'pyramid')!;
+			const { container, unmount } = render(<SlideFrame slide={slide} active />);
+			const chart = container.querySelector<HTMLElement>('.pyramid')!;
+			const shown = [...chart.querySelectorAll('.pyramid__row')].map((r) => [
+				r.querySelector('.pyramid__grade')!.textContent,
+				Number(r.querySelector('.pyramid__count')!.textContent)
+			]);
+			const result = {
+				text: container.textContent,
+				scale: chart.style.getPropertyValue('--row-scale'),
+				shown,
+				chart: chart.cloneNode(true) as HTMLElement
+			};
+			unmount();
+			return result;
+		};
+		expect(pyramidOf(10)).toMatchObject({ scale: '1', shown: expect.arrayContaining([['g9', 10]]) });
+		const twelve = pyramidOf(12);
+		expect(twelve.shown).toHaveLength(12);
+		expect(Number(twelve.scale)).toBeCloseTo(10 / 12);
+
+		// Sixteen grades: the hardest thirteen, then one row for the climber's three easiest.
+		const sixteen = pyramidOf(16);
+		expect(sixteen.text).toContain('136 sends, 16 grades');
+		expect(sixteen.shown).toHaveLength(14);
+		expect(sixteen.shown.at(-1)).toEqual(['≤g13', 14 + 15 + 16]);
+		expect(sixteen.shown.reduce((s, [, n]) => s + (n as number), 0)).toBe(136);
+		const folded = [...sixteen.chart.querySelectorAll<HTMLElement>('.pyramid__row')].at(-1)!;
+		expect(folded.querySelector<HTMLElement>('.pyramid__firstgo')!.style.width).toBe(`${(2 / 45) * 100}%`);
+	});
+
 	it('handles a smaller year, and a hardest send that was also the hardest first go', () => {
 		const text = renderAll(
 			variant({
