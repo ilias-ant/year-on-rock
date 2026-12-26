@@ -6,7 +6,7 @@ import clippingPhoto from '../assets/clipping.webp';
 
 const CLIPPING_SRCSET = `${clipping180} 180w, ${clipping280} 280w, ${clipping400} 400w, ${clipping540} 540w, ${clippingPhoto} 700w`;
 // The photo's CSS widths (styles.css, .setup__art), so the browser picks the smallest file that's sharp.
-const CLIPPING_SIZES = ['(max-width: 820px) min(62vw, 22rem)', '(max-height: 640px) min(25rem, 30vh)', 'min(25rem, 41vh)'].join(', ');
+const CLIPPING_SIZES = ['(max-width: 820px) min(70vw, 25rem)', '(max-height: 640px) min(25rem, 30vh)', 'min(25rem, 41vh)'].join(', ');
 
 /**
  * A hand clipping a quickdraw, the rope still orange and the rock graded down to the page's stone.
