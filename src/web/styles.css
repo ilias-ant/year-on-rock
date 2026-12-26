@@ -293,6 +293,7 @@ button {
 	margin: 0 auto;
 }
 .setup__hero {
+	--title-size: clamp(2.6rem, min(11vw, 34vh - 8.6rem), 8.5rem);
 	display: grid;
 	grid-template-columns: auto minmax(0, 1fr);
 	align-items: center;
@@ -301,15 +302,31 @@ button {
 /* The clipping photo: its edges fade to transparent, so no shadow or blend is needed. */
 .setup__art {
 	margin: 0;
-	justify-self: center;
-	/* As tall as the text beside it: the photo is 7:10. */
-	width: min(100%, 21rem, 34vh);
 	pointer-events: none;
 }
 .setup__art img {
 	display: block;
 	width: 100%;
 	height: auto;
+}
+/* Wide screens: the photo's visible edge lines up with the option cards' right edge, and it runs from
+   the top of the title's capitals to the foot of the checklist. Its torn edge fades in over about 3.6%
+   of each side, so the image overshoots its box by that much. */
+@media (min-width: 821px) {
+	.setup__art {
+		position: relative;
+		align-self: stretch;
+		--cap-top: calc(0.4rem + 0.01 * var(--title-size));
+		--facts-foot: calc(0.23 * 0.9rem);
+	}
+	.setup__art img {
+		position: absolute;
+		top: var(--cap-top);
+		right: 0;
+		width: auto;
+		height: calc((100% - var(--cap-top) - var(--facts-foot)) / 0.93);
+		transform: translate(3.6%, -3.6%);
+	}
 }
 .setup__credit {
 	margin: clamp(0.75rem, 2.5vh, 1.75rem) 0 0;
@@ -321,12 +338,6 @@ button {
 }
 .setup__credit a {
 	color: inherit;
-}
-/* Short laptop screens: keep the photo no taller than the text beside it. */
-@media (max-height: 640px) {
-	.setup__art {
-		width: min(100%, 25vh);
-	}
 }
 /* Narrow screens: the text runs full width over the photo, which sits large and faded behind the title
    on the right, like a magazine cover. */
@@ -365,7 +376,7 @@ button {
 	}
 }
 .setup__title {
-	font-size: clamp(2.6rem, min(11vw, 34vh - 8.6rem), 8.5rem);
+	font-size: var(--title-size);
 	line-height: 0.92;
 	margin: 0.4rem 0 0.5rem;
 	text-transform: uppercase;
