@@ -79,8 +79,9 @@ export function Dashboard({
 				<a className="brand" href="/">
 					<Tape tilt={-2}>Year on Rock</Tape>
 				</a>
+				{/* Every year in the logbook; a long one scrolls sideways. */}
 				<nav className="years" aria-label="Year">
-					{status.years.slice(0, 6).map((y) => (
+					{status.years.map((y) => (
 						<button key={y} className={y === w.year ? 'is-active' : ''} aria-pressed={y === w.year} onClick={() => onYear(y)}>
 							{y}
 						</button>

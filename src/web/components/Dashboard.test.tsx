@@ -34,6 +34,13 @@ describe('Dashboard', () => {
 		expect(document.querySelector('.hero__lede')?.textContent).toMatch(/^\d+ days on rock, \d+ logs and [\d,]+ metres of climbing\.$/);
 	});
 
+	it('offers every year in the logbook, not just the latest few', () => {
+		const years = Array.from({ length: 12 }, (_, i) => 2026 - i);
+		renderDashboard({ status: { years } });
+		const nav = screen.getByRole('navigation', { name: 'Year' });
+		expect([...nav.querySelectorAll('button')].map((b) => Number(b.textContent))).toEqual(years);
+	});
+
 	it('leaves metres out of the hero when the logbook has no heights', () => {
 		renderDashboard({ w: { ...review, totals: { ...review.totals, days: 6, ascents: 7, metres: 0 } } });
 		expect(document.querySelector('.hero__lede')?.textContent).toBe('6 days on rock and 7 logs.');

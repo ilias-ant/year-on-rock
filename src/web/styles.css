@@ -899,12 +899,15 @@ code {
 	.highlights {
 		scroll-margin-top: 8.25rem;
 	}
+	/* One row that swipes sideways, however many years the logbook has. */
 	.years {
 		order: 3;
 		width: 100%;
 		margin: 0;
-		flex-wrap: wrap;
-		overflow: visible;
+		scrollbar-width: none;
+	}
+	.years::-webkit-scrollbar {
+		display: none;
 	}
 	.years button {
 		padding: 0.35rem 0.45rem;
