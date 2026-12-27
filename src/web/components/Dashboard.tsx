@@ -7,23 +7,28 @@ import { RockFace, Tape } from './chalk.tsx';
 import { DataMenu } from './DataMenu.tsx';
 import { ShareButton } from './ShareButton.tsx';
 import { ScrollNudge } from './ScrollNudge.tsx';
-import { SlideFrame, saveSlideImage } from './SlideFrame.tsx';
+import { useSaveImage } from './SaveImage.tsx';
+import { SlideFrame } from './SlideFrame.tsx';
 import { Story } from './Story.tsx';
 
-/** A small download arrow in a card's corner. It saves the card inside `target` as a 1080×1920 PNG. */
+/** A small download arrow in a card's corner. It saves the card inside `target` as a 1080×1920 PNG (to Photos, on phones). */
 function SaveButton({ target, fileName, label }: { target: RefObject<HTMLElement | null>; fileName: string; label: string }) {
 	const [saving, setSaving] = useState(false);
+	const { save: saveImage, sheet } = useSaveImage();
 	const save = async () => {
 		setSaving(true);
-		await saveSlideImage(target.current, fileName);
+		await saveImage(target.current, fileName);
 		setSaving(false);
 	};
 	return (
-		<button className="save-btn" onClick={save} disabled={saving} aria-label={`Save ${label} as an image`} title="Save image">
-			<svg viewBox="0 0 16 16" aria-hidden="true">
-				<path d="M8 2v8m-3.5-3.5L8 10l3.5-3.5M3 13.5h10" />
-			</svg>
-		</button>
+		<>
+			<button className="save-btn" onClick={save} disabled={saving} aria-label={`Save ${label} as an image`} title="Save image">
+				<svg viewBox="0 0 16 16" aria-hidden="true">
+					<path d="M8 2v8m-3.5-3.5L8 10l3.5-3.5M3 13.5h10" />
+				</svg>
+			</button>
+			{sheet}
+		</>
 	);
 }
 

@@ -31,7 +31,7 @@ Up to sixteen cards, each on its own rock (limestone, tufa, sandstone, granite, 
 - **The habits:** home crags, rope crew, style mix, how you ticked, and your rock DNA (or your classics, when your logbook has no rock types).
 - **The verdict:** a climbing personality, such as The Projector, The Onsight Hunter, or The Metre Machine, with the evidence behind it.
 
-Play them as a full-screen story, browse them as a dashboard, or save any card as a 1080×1920 image, ready for an Instagram story. Every year in your logbook gets its own review, and a card only appears when your logbook has something to say on it.
+Play them as a full-screen story, browse them as a dashboard, or save any card as a 1080×1920 image, ready for an Instagram story. On phones, saving opens the share sheet, so the card goes to Photos or straight to Instagram. Every year in your logbook gets its own review, and a card only appears when your logbook has something to say on it.
 
 Grades stay in the system you logged them in: French for routes, Font for boulders, and so on. They are ranked on theCrag's universal grade scale, so a 6B boulder and a 7a route land in the right order.
 
@@ -57,7 +57,7 @@ Node 24 or newer.
 ```bash
 npm install
 npm run dev        # http://localhost:5180
-npm run coverage   # 165 tests, 100% coverage
+npm run coverage   # 169 tests, 100% coverage
 npm run deploy     # build, then deploy to Cloudflare Workers
 ```
 

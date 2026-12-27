@@ -5,7 +5,8 @@ import { toCanvas } from 'html-to-image';
 import { createRef } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ShareButton } from './ShareButton.tsx';
-import { saveSlideImage, slideBlob } from './SlideFrame.tsx';
+import { useSaveImage } from './SaveImage.tsx';
+import { slideBlob } from './SlideFrame.tsx';
 
 vi.mock('html-to-image', () => ({ toCanvas: vi.fn() }));
 const toCanvasMock = vi.mocked(toCanvas);
@@ -51,6 +52,14 @@ describe('slideBlob', () => {
 		expect(document.querySelectorAll('.slide')).toHaveLength(1);
 	});
 
+	it('saves the final number of a count still running on the page', async () => {
+		const container = slideContainer('<b data-final="275 logs">12 logs</b>');
+		await slideBlob(container);
+		const [node] = toCanvasMock.mock.calls[0];
+		expect(node.querySelector('b')!.textContent).toBe('275 logs');
+		expect(container.querySelector('b')!.textContent).toBe('12 logs');
+	});
+
 	it('draws the rock straight onto the canvas, under the card and cropped to fill it', async () => {
 		const container = slideContainer('<img class="rock" src="data:," alt=""><p>Sends</p>');
 		const rock = container.querySelector('.rock')!;
@@ -92,26 +101,114 @@ describe('slideBlob', () => {
 	});
 });
 
-describe('saveSlideImage', () => {
-	it('downloads the PNG under the given name and frees the URL later', async () => {
-		vi.useFakeTimers({ toFake: ['setTimeout'] });
-		const createObjectURL = vi.fn(() => 'blob:card');
-		const revokeObjectURL = vi.fn();
+describe('useSaveImage', () => {
+	const share = vi.fn();
+	const createObjectURL = vi.fn(() => 'blob:card');
+	const revokeObjectURL = vi.fn();
+	let click: ReturnType<typeof vi.spyOn>;
+
+	beforeEach(() => {
+		share.mockReset().mockResolvedValue(undefined);
+		createObjectURL.mockClear();
+		revokeObjectURL.mockClear();
 		vi.stubGlobal('URL', Object.assign(URL, { createObjectURL, revokeObjectURL }));
-		const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+		click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+	});
+	afterEach(() => click.mockRestore());
+
+	/** A phone (share sheet, touch screen), or a desktop that can share files but has a mouse. */
+	const device = (kind: 'phone' | 'desktop-share' | 'desktop') => {
+		vi.stubGlobal('navigator', { ...navigator, canShare: kind === 'desktop' ? undefined : () => true, share });
+		window.matchMedia = ((query: string) => ({ matches: kind === 'phone' && query === '(pointer: coarse)' })) as typeof window.matchMedia;
+	};
+
+	function Saver({ container }: { container: HTMLElement | null }) {
+		const { save, sheet } = useSaveImage();
+		return (
+			<>
+				<button onClick={() => save(container, 'card.png')}>Save</button>
+				{sheet}
+			</>
+		);
+	}
+	const save = () => act(async () => fireEvent.click(screen.getByRole('button', { name: 'Save' })));
+
+	it('downloads the PNG on desktops, under the given name, and frees the URL later', async () => {
+		vi.useFakeTimers({ toFake: ['setTimeout'] });
+		click.mockImplementation(function (this: HTMLAnchorElement) {
 			expect(this.download).toBe('card.png');
 			expect(this.href).toBe('blob:card');
 		});
-		await saveSlideImage(slideContainer(), 'card.png');
-		expect(click).toHaveBeenCalledTimes(1);
+		for (const kind of ['desktop', 'desktop-share'] as const) {
+			device(kind);
+			const { unmount } = render(<Saver container={slideContainer()} />);
+			await save();
+			unmount();
+		}
+		expect(click).toHaveBeenCalledTimes(2);
+		expect(share).not.toHaveBeenCalled();
 		vi.advanceTimersByTime(60_000);
 		expect(revokeObjectURL).toHaveBeenCalledWith('blob:card');
 	});
 
 	it('does nothing when there is no image', async () => {
-		const click = vi.spyOn(HTMLAnchorElement.prototype, 'click');
-		await saveSlideImage(null, 'card.png');
+		device('phone');
+		render(<Saver container={null} />);
+		await save();
 		expect(click).not.toHaveBeenCalled();
+		expect(share).not.toHaveBeenCalled();
+	});
+
+	it('hands the PNG to the share sheet on phones, so Save Image puts it in Photos', async () => {
+		device('phone');
+		render(<Saver container={slideContainer()} />);
+		await save();
+		const file: File = share.mock.calls[0][0].files[0];
+		expect([file.name, file.type]).toEqual(['card.png', 'image/png']);
+		expect(click).not.toHaveBeenCalled();
+		// A closed share sheet needs nothing more.
+		share.mockRejectedValueOnce(new DOMException('closed', 'AbortError'));
+		await save();
+		expect(screen.queryByRole('dialog')).toBeNull();
+	});
+
+	it('shows the finished card when the tap expired: hold it to save, or share it now', async () => {
+		device('phone');
+		share.mockRejectedValueOnce(new DOMException('too slow', 'NotAllowedError'));
+		const { unmount } = render(<Saver container={slideContainer()} />);
+		await save();
+		const sheet = screen.getByRole('dialog', { name: 'Save your card' });
+		expect(screen.getByRole('img', { name: 'Your card, ready to save' }).getAttribute('src')).toBe('blob:card');
+		expect(sheet.textContent).toContain('Press and hold the card to save it to your photos.');
+		// Still too slow: the sheet stays.
+		share.mockRejectedValueOnce(new DOMException('too slow', 'NotAllowedError'));
+		await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Share' })));
+		expect(screen.getByRole('dialog')).toBeTruthy();
+		await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Share' })));
+		expect(share).toHaveBeenCalledTimes(3);
+		expect(screen.queryByRole('dialog')).toBeNull();
+		expect(revokeObjectURL).toHaveBeenCalledWith('blob:card');
+		unmount();
+	});
+
+	it('closes the finished card with Close or Escape, without closing the story under it', async () => {
+		device('phone');
+		const storyKeys = vi.fn();
+		window.addEventListener('keydown', storyKeys);
+		render(<Saver container={slideContainer()} />);
+		for (const close of [
+			() => fireEvent.click(screen.getByRole('button', { name: 'Close' })),
+			() => fireEvent.keyDown(window, { key: 'Escape' })
+		]) {
+			share.mockRejectedValueOnce(new DOMException('too slow', 'NotAllowedError'));
+			await save();
+			fireEvent.keyDown(window, { key: 'Enter' });
+			expect(screen.getByRole('dialog')).toBeTruthy();
+			act(close);
+			expect(screen.queryByRole('dialog')).toBeNull();
+		}
+		expect(storyKeys.mock.calls.map(([e]) => e.key)).toEqual(['Enter', 'Enter']);
+		window.removeEventListener('keydown', storyKeys);
 	});
 });
 

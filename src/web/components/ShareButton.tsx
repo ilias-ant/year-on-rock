@@ -1,14 +1,6 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
+import { canShareImages } from './SaveImage.tsx';
 import { slideBlob } from './SlideFrame.tsx';
-
-/** True where the browser can hand image files to the system share sheet (phones, Safari, some desktops). */
-function canShareImages(): boolean {
-	try {
-		return !!navigator.canShare?.({ files: [new File([new Blob()], 'card.png', { type: 'image/png' })] });
-	} catch {
-		return false;
-	}
-}
 
 /**
  * Opens the phone's share sheet with the card as an image, so it can go straight to an Instagram story.

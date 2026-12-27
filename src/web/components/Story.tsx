@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { SlideDef } from '../slides.tsx';
 import { ShareButton } from './ShareButton.tsx';
-import { SlideFrame, saveSlideImage } from './SlideFrame.tsx';
+import { useSaveImage } from './SaveImage.tsx';
+import { SlideFrame } from './SlideFrame.tsx';
 
 const DURATION = 7000;
 
@@ -11,6 +12,7 @@ export function Story({ slides, start, onClose, fileName }: { slides: SlideDef[]
 	const [paused, setPaused] = useState(false);
 	const [progress, setProgress] = useState(0);
 	const frameRef = useRef<HTMLDivElement>(null);
+	const { save: saveImage, sheet } = useSaveImage();
 	const holdTimer = useRef<number | undefined>(undefined);
 	const held = useRef(false);
 	const last = index === slides.length - 1;
@@ -96,7 +98,7 @@ export function Story({ slides, start, onClose, fileName }: { slides: SlideDef[]
 					{last ? (
 						<>
 							<ShareButton frame={frameRef} fileName={fileName} className="btn btn--light btn--sm" />
-							<button className="btn btn--light btn--sm" onClick={() => saveSlideImage(frameRef.current, fileName)}>
+							<button className="btn btn--light btn--sm" onClick={() => saveImage(frameRef.current, fileName)}>
 								Save image
 							</button>
 							<button className="icon-btn" onClick={() => go(-(slides.length - 1))} aria-label="Replay from the start">
@@ -119,6 +121,7 @@ export function Story({ slides, start, onClose, fileName }: { slides: SlideDef[]
 					Slide {index + 1} of {slides.length}: {slide.label}
 				</p>
 			</div>
+			{sheet}
 		</div>
 	);
 }

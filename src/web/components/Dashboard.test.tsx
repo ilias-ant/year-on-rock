@@ -9,8 +9,8 @@ import { computeYearReview } from '../../shared/yearReview.ts';
 import { Dashboard } from './Dashboard.tsx';
 import { ScrollNudge } from './ScrollNudge.tsx';
 
-vi.mock('./SlideFrame.tsx', async (load) => ({ ...(await load<object>()), saveSlideImage: vi.fn(async () => {}) }));
-const { saveSlideImage } = await import('./SlideFrame.tsx');
+const { saveImage } = vi.hoisted(() => ({ saveImage: vi.fn(async () => {}) }));
+vi.mock('./SaveImage.tsx', async (load) => ({ ...(await load<object>()), useSaveImage: () => ({ save: saveImage, sheet: null }) }));
 
 const demo = demoLogbook();
 const review = computeYearReview(demo.ascents, demo.profile, 2026);
@@ -69,9 +69,9 @@ describe('Dashboard', () => {
 		expect(document.querySelectorAll('.tiles .slide.play').length).toBeGreaterThan(0);
 		const save = screen.getByRole('button', { name: 'Save Days on rock as an image' });
 		await act(async () => fireEvent.click(save));
-		expect(saveSlideImage).toHaveBeenCalledWith(expect.any(HTMLElement), 'year-on-rock-2026-days.png');
+		expect(saveImage).toHaveBeenCalledWith(expect.any(HTMLElement), 'year-on-rock-2026-days.png');
 		await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Save Your year on rock as an image' })));
-		expect(saveSlideImage).toHaveBeenLastCalledWith(expect.any(HTMLElement), 'year-on-rock-2026.png');
+		expect(saveImage).toHaveBeenLastCalledWith(expect.any(HTMLElement), 'year-on-rock-2026.png');
 	});
 });
 

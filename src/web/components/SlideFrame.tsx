@@ -61,6 +61,7 @@ export async function slideBlob(container: HTMLElement | null): Promise<Blob | n
 	stage.style.cssText = `position: fixed; left: -10000px; top: 0; width: ${STORY_WIDTH}px; pointer-events: none;`;
 	const copy = node.cloneNode(true) as HTMLElement;
 	copy.classList.add('is-capturing');
+	for (const count of copy.querySelectorAll<HTMLElement>('[data-final]')) count.textContent = count.dataset.final!;
 	copy.querySelector('.rock')?.remove();
 	copy.style.background = 'transparent';
 	if (node.offsetWidth) scaleFilters(copy, STORY_WIDTH / node.offsetWidth);
@@ -84,16 +85,4 @@ export async function slideBlob(container: HTMLElement | null): Promise<Blob | n
 	} finally {
 		stage.remove();
 	}
-}
-
-/** Download the slide inside `container` as a PNG. */
-export async function saveSlideImage(container: HTMLElement | null, fileName: string) {
-	const blob = await slideBlob(container);
-	if (!blob) return;
-	const url = URL.createObjectURL(blob);
-	const a = document.createElement('a');
-	a.href = url;
-	a.download = fileName;
-	a.click();
-	setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }

@@ -5,8 +5,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { SlideDef } from '../slides.tsx';
 import { Story } from './Story.tsx';
 
-vi.mock('./SlideFrame.tsx', async (load) => ({ ...(await load<object>()), saveSlideImage: vi.fn() }));
-const { saveSlideImage } = await import('./SlideFrame.tsx');
+const { saveImage } = vi.hoisted(() => ({ saveImage: vi.fn(async () => {}) }));
+vi.mock('./SaveImage.tsx', async (load) => ({ ...(await load<object>()), useSaveImage: () => ({ save: saveImage, sheet: null }) }));
 
 const slides: SlideDef[] = ['one', 'two', 'three'].map((id) => ({
 	id,
@@ -92,7 +92,7 @@ describe('Story', () => {
 	it('offers save, replay, and close on the last slide', () => {
 		render(<Story slides={slides} start={2} onClose={onClose} fileName="card.png" />);
 		fireEvent.click(screen.getByRole('button', { name: 'Save image' }));
-		expect(saveSlideImage).toHaveBeenCalledWith(frame(), 'card.png');
+		expect(saveImage).toHaveBeenCalledWith(frame(), 'card.png');
 		fireEvent.click(screen.getByRole('button', { name: 'Replay from the start' }));
 		expect(current()).toBe('one');
 		fireEvent.click(screen.getByRole('button', { name: 'Close story' }));

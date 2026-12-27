@@ -40,11 +40,12 @@ const d = (s: number): CSSProperties => ({ '--d': `${s}s` }) as CSSProperties;
 
 function Count({ value, active, suffix = '' }: { value: number; active: boolean; suffix?: string }) {
 	const n = useCountUp(value, active);
+	// A saved image shows the final number, even if it's saved mid-count.
 	return (
-		<>
+		<span data-final={fmt(value) + suffix}>
 			{fmt(n)}
 			{suffix}
-		</>
+		</span>
 	);
 }
 

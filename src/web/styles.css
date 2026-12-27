@@ -986,6 +986,39 @@ code {
 	}
 }
 
+/* A saved card the share sheet couldn't take in time: press and hold it to save it, or share it. */
+.photo-sheet {
+	position: fixed;
+	inset: 0;
+	z-index: 110;
+	display: grid;
+	place-content: center;
+	justify-items: center;
+	gap: 0.9rem;
+	padding: 1.2rem;
+	background: rgb(10 10 12 / 0.95);
+	animation: fade 0.25s ease both;
+}
+.photo-sheet__img {
+	display: block;
+	height: min(68dvh, calc((100vw - 2.4rem) * 16 / 9));
+	aspect-ratio: 9 / 16;
+	border-radius: 0.6rem;
+	/* Safari's press-and-hold menu (Save to Photos) needs the image itself to take the touch. */
+	-webkit-touch-callout: default;
+	user-select: auto;
+}
+.photo-sheet__hint {
+	margin: 0;
+	max-width: 22rem;
+	text-align: center;
+	color: var(--chalk);
+}
+.photo-sheet__actions {
+	display: flex;
+	gap: 0.5rem;
+}
+
 /* ───────────── Slides ─────────────
    Everything inside a slide is sized in container units (cqw), so the same poster
    renders as a dashboard tile, a full-screen story and a 1080×1920 frame. */
