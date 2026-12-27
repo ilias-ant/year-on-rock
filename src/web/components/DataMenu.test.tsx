@@ -132,13 +132,16 @@ describe('KeyForm', () => {
 });
 
 describe('Setup', () => {
-	it('offers CSV, sync, and demo, with the photo credit', async () => {
+	it('offers CSV, sync, and demo, with the code link and the photo credit', async () => {
 		const scrollTo = vi.fn();
 		vi.stubGlobal('scrollTo', scrollTo);
 		let finish: () => void = () => {};
 		vi.mocked(sources.importCsv).mockImplementationOnce(() => new Promise<void>((resolve) => (finish = resolve)));
 		const { unmount } = render(<Setup onChanged={onChanged} />);
 		expect(screen.getByText('CC BY-NC-SA 2.0')).toBeTruthy();
+		expect(screen.getByRole('link', { name: 'Open source on GitHub' }).getAttribute('href')).toBe(
+			'https://github.com/ilias-ant/year-on-rock'
+		);
 		await chooseFile([csv]);
 		expect(screen.getByRole('button', { name: 'Importing…' })).toBeTruthy();
 		await act(async () => finish());

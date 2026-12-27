@@ -7,6 +7,7 @@ import { RockFace, Tape } from './chalk.tsx';
 import { DataMenu } from './DataMenu.tsx';
 import { ShareButton } from './ShareButton.tsx';
 import { ScrollNudge } from './ScrollNudge.tsx';
+import { SourceLink } from './SourceLink.tsx';
 import { useSaveImage } from './SaveImage.tsx';
 import { SlideFrame } from './SlideFrame.tsx';
 import { Story } from './Story.tsx';
@@ -137,6 +138,7 @@ export function Dashboard({
 				Data from your <a href={site.url}>{site.name}</a> logbook
 				{status.syncedAt && <> · updated {new Date(status.syncedAt).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}</>}
 				{status.source === 'demo' && <> · demo data</>}
+				<SourceLink className="foot__source" />
 			</footer>
 
 			{/* Keyed so a fresh sync or import brings the nudge back. */}

@@ -53,6 +53,13 @@ describe('Dashboard', () => {
 		expect(screen.getAllByText('Logged on 8a.nu').length).toBeGreaterThan(0);
 	});
 
+	it('links the footer to the open-source code', () => {
+		renderDashboard();
+		const code = screen.getByRole('link', { name: 'Open source on GitHub' });
+		expect(code.getAttribute('href')).toBe('https://github.com/ilias-ant/year-on-rock');
+		expect(code.closest('.foot')!.textContent).toContain('Made with \u2665\uFE0E for climbers');
+	});
+
 	it('plays the story from the start or from a card, and closes it', () => {
 		renderDashboard();
 		fireEvent.click(screen.getByRole('button', { name: '▶ Play the story' }));

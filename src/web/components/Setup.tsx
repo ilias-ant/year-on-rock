@@ -3,6 +3,7 @@ import { importCsv, loadDemo } from '../data/sources.ts';
 import { RockFace } from './chalk.tsx';
 import { ClippingPhoto, PhotoCredit } from './Gear.tsx';
 import { CsvButton, KeyForm, useDataActions } from './DataMenu.tsx';
+import { SourceLink } from './SourceLink.tsx';
 
 export function Setup({ onChanged }: { onChanged: () => void }) {
 	const { busy, error, run } = useDataActions(onChanged);
@@ -83,7 +84,8 @@ export function Setup({ onChanged }: { onChanged: () => void }) {
 						{error}
 					</p>
 				)}
-				<footer>
+				<footer className="setup__foot">
+					<SourceLink className="setup__credit" />
 					<PhotoCredit />
 				</footer>
 			</div>

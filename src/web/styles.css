@@ -328,8 +328,17 @@ button {
 		transform: translate(3.6%, -3.6%);
 	}
 }
+/* The code link and the photo credit share a line on wide screens, and stack on phones. */
+.setup__foot {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	column-gap: 1.5rem;
+	row-gap: 0.3rem;
+	margin-top: clamp(0.75rem, 2.5vh, 1.75rem);
+}
 .setup__credit {
-	margin: clamp(0.75rem, 2.5vh, 1.75rem) 0 0;
+	margin: 0;
 	text-align: center;
 	line-height: 1.3;
 	font-size: 0.72rem;
@@ -863,6 +872,16 @@ code {
 	color: var(--chalk-dim);
 	font-size: 1rem;
 	text-align: center;
+}
+.foot__source {
+	margin: 0.5rem 0 0;
+	font-size: 0.85rem;
+}
+.foot__source a {
+	color: inherit;
+}
+.heart {
+	color: var(--accent);
 }
 
 @media (max-width: 760px) {
