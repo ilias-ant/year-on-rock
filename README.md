@@ -27,11 +27,13 @@
 Up to sixteen cards, each on its own rock (limestone, tufa, sandstone, granite, basalt, gritstone), marked in chalk:
 
 - **The numbers:** days out as tally marks, vertical metres in El Capitans, and a calendar of every day on rock.
-- **The climbs:** your hardest send, your project of the year, unfinished business, and a grade pyramid.
-- **The habits:** home crags, rope crew, style mix, how you ticked, and your rock DNA.
+- **The climbs:** your hardest send, your project of the year, unfinished business, and a grade pyramid that counts each route once, in its best style.
+- **The habits:** home crags, rope crew, style mix, how you ticked, and your rock DNA (or your classics, when your logbook has no rock types).
 - **The verdict:** a climbing personality, such as The Projector, The Onsight Hunter, or The Metre Machine, with the evidence behind it.
 
-Play them as a full-screen story, browse them as a dashboard, or save any card as a 1080×1920 image, ready for an Instagram story.
+Play them as a full-screen story, browse them as a dashboard, or save any card as a 1080×1920 image, ready for an Instagram story. Every year in your logbook gets its own review, and a card only appears when your logbook has something to say on it.
+
+Grades stay in the system you logged them in: French for routes, Font for boulders, and so on. They are ranked on theCrag's universal grade scale, so a 6B boulder and a 7a route land in the right order.
 
 ## Bring your logbook
 
@@ -55,7 +57,7 @@ Node 24 or newer.
 ```bash
 npm install
 npm run dev        # http://localhost:5180
-npm run coverage   # 146 tests, 100% coverage
+npm run coverage   # 165 tests, 100% coverage
 npm run deploy     # build, then deploy to Cloudflare Workers
 ```
 
